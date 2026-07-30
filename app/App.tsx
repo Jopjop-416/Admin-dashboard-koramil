@@ -18,6 +18,7 @@ import Populasi from "./menu/populasi";
 import Geographic from "./menu/geographic";
 import Ekonomi from "./menu/ekonomi";
 import Sosial from "./menu/sosial";
+import Labuhan from "./menu/labuhan";
 import {
   AreaChart,
   Area,
@@ -58,6 +59,7 @@ import {
   Table2,
   BarChart3,
   Activity,
+  CloudRain,
   AlertCircle,
 } from "lucide-react";
 
@@ -99,29 +101,7 @@ export type KecamatanRow = {
   aps: number;             // angka partisipasi sekolah (%)
 };
 
-const DEFAULT_KECAMATAN: KecamatanRow[] = [
-  { id: 1,  name: "Keruak",         lat: -8.7708, lng: 116.4860, population: 52340,  area: 72.26,  villages: 15, male: 25800, female: 26540, density: 724,  literacy: 82.4, unemployment: 5.2, growth: 1.8, gridCol: 2, gridRow: 7, households: 14200, schoolCount: 38, healthFacility: 6,  posyandu: 28, worshipPlace: 52,  roadLength: 48,  elevation: 5,   avgSchooling: 6.8, industry: 85,  markets: 3, cooperatives: 4,  pdrb: 14200, hamlets: 42, distanceToCapital: 38, sawahPct: 35, aps: 78.2 },
-  { id: 2,  name: "Jerowaru",       lat: -8.7880, lng: 116.4804, population: 44820,  area: 147.32, villages: 11, male: 21900, female: 22920, density: 304,  literacy: 79.8, unemployment: 6.1, growth: 1.4, gridCol: 1, gridRow: 7, households: 12100, schoolCount: 29, healthFacility: 5,  posyandu: 22, worshipPlace: 44,  roadLength: 62,  elevation: 8,   avgSchooling: 6.2, industry: 68,  markets: 2, cooperatives: 3,  pdrb: 12800, hamlets: 35, distanceToCapital: 42, sawahPct: 18, aps: 74.5 },
-  { id: 3,  name: "Sakra",          lat: -8.6745, lng: 116.4861, population: 61500,  area: 30.25,  villages: 14, male: 30100, female: 31400, density: 2033, literacy: 88.1, unemployment: 4.3, growth: 2.1, gridCol: 2, gridRow: 6, households: 16600, schoolCount: 42, healthFacility: 7,  posyandu: 32, worshipPlace: 58,  roadLength: 35,  elevation: 12,  avgSchooling: 7.4, industry: 110, markets: 4, cooperatives: 5,  pdrb: 16500, hamlets: 48, distanceToCapital: 18, sawahPct: 52, aps: 83.4 },
-  { id: 4,  name: "Sakra Barat",    lat: -8.7103, lng: 116.4618, population: 43800,  area: 49.35,  villages: 12, male: 21400, female: 22400, density: 888,  literacy: 84.6, unemployment: 4.9, growth: 1.6, gridCol: 1, gridRow: 6, households: 11800, schoolCount: 31, healthFacility: 5,  posyandu: 25, worshipPlace: 46,  roadLength: 40,  elevation: 15,  avgSchooling: 7.1, industry: 90,  markets: 3, cooperatives: 3,  pdrb: 15100, hamlets: 36, distanceToCapital: 22, sawahPct: 45, aps: 80.1 },
-  { id: 5,  name: "Sakra Timur",    lat: -8.6880, lng: 116.4952, population: 37600,  area: 40.15,  villages: 10, male: 18400, female: 19200, density: 936,  literacy: 83.2, unemployment: 5.5, growth: 1.5, gridCol: 3, gridRow: 6, households: 10100, schoolCount: 26, healthFacility: 4,  posyandu: 20, worshipPlace: 38,  roadLength: 38,  elevation: 10,  avgSchooling: 6.9, industry: 75,  markets: 2, cooperatives: 3,  pdrb: 14600, hamlets: 30, distanceToCapital: 25, sawahPct: 40, aps: 79.2 },
-  { id: 6,  name: "Terara",         lat: -8.6318, lng: 116.3985, population: 54200,  area: 39.58,  villages: 14, male: 26500, female: 27700, density: 1370, literacy: 86.5, unemployment: 4.7, growth: 1.9, gridCol: 1, gridRow: 5, households: 14600, schoolCount: 38, healthFacility: 6,  posyandu: 29, worshipPlace: 54,  roadLength: 42,  elevation: 20,  avgSchooling: 7.2, industry: 95,  markets: 3, cooperatives: 4,  pdrb: 15800, hamlets: 44, distanceToCapital: 15, sawahPct: 48, aps: 81.6 },
-  { id: 7,  name: "Montong Gading", lat: -8.6028, lng: 116.4004, population: 34900,  area: 52.78,  villages: 9,  male: 17100, female: 17800, density: 661,  literacy: 81.3, unemployment: 6.3, growth: 1.3, gridCol: 3, gridRow: 5, households: 9400,  schoolCount: 24, healthFacility: 4,  posyandu: 18, worshipPlace: 36,  roadLength: 45,  elevation: 25,  avgSchooling: 6.7, industry: 60,  markets: 2, cooperatives: 2,  pdrb: 13200, hamlets: 28, distanceToCapital: 20, sawahPct: 38, aps: 76.8 },
-  { id: 8,  name: "Sikur",          lat: -8.6116, lng: 116.4216, population: 57800,  area: 87.05,  villages: 15, male: 28300, female: 29500, density: 664,  literacy: 85.9, unemployment: 4.8, growth: 1.7, gridCol: 2, gridRow: 5, households: 15600, schoolCount: 41, healthFacility: 7,  posyandu: 31, worshipPlace: 55,  roadLength: 58,  elevation: 30,  avgSchooling: 7.3, industry: 100, markets: 3, cooperatives: 4,  pdrb: 15400, hamlets: 46, distanceToCapital: 12, sawahPct: 42, aps: 82.1 },
-  { id: 9,  name: "Masbagik",       lat: -8.6229, lng: 116.4756, population: 94200,  area: 26.24,  villages: 9,  male: 46000, female: 48200, density: 3590, literacy: 91.2, unemployment: 3.4, growth: 2.8, gridCol: 3, gridRow: 4, households: 25400, schoolCount: 52, healthFacility: 9,  posyandu: 40, worshipPlace: 72,  roadLength: 32,  elevation: 18,  avgSchooling: 8.1, industry: 180, markets: 6, cooperatives: 8,  pdrb: 21200, hamlets: 62, distanceToCapital: 8,  sawahPct: 55, aps: 88.4 },
-  { id: 10, name: "Pringgasela",    lat: -8.5714, lng: 116.4848, population: 41300,  area: 121.68, villages: 8,  male: 20200, female: 21100, density: 339,  literacy: 83.7, unemployment: 5.6, growth: 1.5, gridCol: 2, gridRow: 4, households: 11100, schoolCount: 28, healthFacility: 5,  posyandu: 22, worshipPlace: 42,  roadLength: 65,  elevation: 45,  avgSchooling: 7.0, industry: 78,  markets: 2, cooperatives: 3,  pdrb: 14000, hamlets: 34, distanceToCapital: 14, sawahPct: 30, aps: 79.5 },
-  { id: 11, name: "Sukamulia",      lat: -8.6319, lng: 116.5151, population: 38400,  area: 16.32,  villages: 7,  male: 18800, female: 19600, density: 2353, literacy: 89.4, unemployment: 3.8, growth: 2.0, gridCol: 4, gridRow: 4, households: 10300, schoolCount: 25, healthFacility: 4,  posyandu: 19, worshipPlace: 38,  roadLength: 22,  elevation: 10,  avgSchooling: 7.8, industry: 85,  markets: 3, cooperatives: 3,  pdrb: 18200, hamlets: 30, distanceToCapital: 5,  sawahPct: 62, aps: 85.6 },
-  { id: 12, name: "Suralaga",       lat: -8.5966, lng: 116.5258, population: 47600,  area: 19.51,  villages: 10, male: 23300, female: 24300, density: 2440, literacy: 90.1, unemployment: 3.6, growth: 2.2, gridCol: 4, gridRow: 3, households: 12800, schoolCount: 32, healthFacility: 5,  posyandu: 24, worshipPlace: 46,  roadLength: 28,  elevation: 12,  avgSchooling: 7.9, industry: 98,  markets: 3, cooperatives: 4,  pdrb: 19000, hamlets: 38, distanceToCapital: 4,  sawahPct: 58, aps: 86.2 },
-  { id: 13, name: "Selong",         lat: -8.6504, lng: 116.5386, population: 78300,  area: 17.09,  villages: 11, male: 38200, female: 40100, density: 4581, literacy: 93.8, unemployment: 2.9, growth: 2.5, gridCol: 3, gridRow: 3, households: 21100, schoolCount: 68, healthFacility: 12, posyandu: 46, worshipPlace: 88,  roadLength: 35,  elevation: 15,  avgSchooling: 9.2, industry: 220, markets: 8, cooperatives: 12, pdrb: 28500, hamlets: 72, distanceToCapital: 0,  sawahPct: 45, aps: 92.1 },
-  { id: 14, name: "Labuhan Haji",   lat: -8.6605, lng: 116.5806, population: 57900,  area: 34.41,  villages: 11, male: 28300, female: 29600, density: 1683, literacy: 87.6, unemployment: 4.1, growth: 1.8, gridCol: 5, gridRow: 4, households: 15600, schoolCount: 42, healthFacility: 8,  posyandu: 35, worshipPlace: 62,  roadLength: 45,  elevation: 20,  avgSchooling: 7.6, industry: 120, markets: 4, cooperatives: 5,  pdrb: 18500, hamlets: 52, distanceToCapital: 6,  sawahPct: 48, aps: 84.2 },
-  { id: 15, name: "Pringgabaya",    lat: -8.5596, lng: 116.6298, population: 68200,  area: 125.35, villages: 14, male: 33400, female: 34800, density: 544,  literacy: 86.3, unemployment: 4.5, growth: 1.9, gridCol: 5, gridRow: 2, households: 18400, schoolCount: 45, healthFacility: 8,  posyandu: 36, worshipPlace: 65,  roadLength: 72,  elevation: 12,  avgSchooling: 7.5, industry: 115, markets: 4, cooperatives: 5,  pdrb: 17200, hamlets: 55, distanceToCapital: 24, sawahPct: 40, aps: 83.6 },
-  { id: 16, name: "Suela",          lat: -8.5236, lng: 116.5697, population: 27800,  area: 121.26, villages: 7,  male: 13600, female: 14200, density: 229,  literacy: 78.5, unemployment: 7.2, growth: 1.1, gridCol: 6, gridRow: 2, households: 7500,  schoolCount: 21, healthFacility: 4,  posyandu: 16, worshipPlace: 32,  roadLength: 68,  elevation: 80,  avgSchooling: 6.4, industry: 52,  markets: 1, cooperatives: 2,  pdrb: 11800, hamlets: 25, distanceToCapital: 30, sawahPct: 22, aps: 73.8 },
-  { id: 17, name: "Aikmel",         lat: -8.5662, lng: 116.5257, population: 72400,  area: 109.47, villages: 14, male: 35400, female: 37000, density: 661,  literacy: 88.9, unemployment: 4.0, growth: 2.1, gridCol: 4, gridRow: 2, households: 19500, schoolCount: 48, healthFacility: 8,  posyandu: 38, worshipPlace: 68,  roadLength: 62,  elevation: 25,  avgSchooling: 7.8, industry: 130, markets: 4, cooperatives: 6,  pdrb: 18800, hamlets: 58, distanceToCapital: 12, sawahPct: 52, aps: 85.8 },
-  { id: 18, name: "Wanasaba",       lat: -8.5675, lng: 116.5752, population: 60800,  area: 56.62,  villages: 12, male: 29700, female: 31100, density: 1074, literacy: 87.2, unemployment: 4.4, growth: 1.9, gridCol: 2, gridRow: 2, households: 16400, schoolCount: 42, healthFacility: 7,  posyandu: 33, worshipPlace: 60,  roadLength: 50,  elevation: 30,  avgSchooling: 7.5, industry: 108, markets: 3, cooperatives: 5,  pdrb: 17600, hamlets: 50, distanceToCapital: 10, sawahPct: 45, aps: 84.0 },
-  { id: 19, name: "Sembalun",       lat: -8.3722, lng: 116.5340, population: 17600,  area: 218.84, villages: 6,  male: 8600,  female: 9000,  density: 80,   literacy: 76.3, unemployment: 8.1, growth: 0.9, gridCol: 7, gridRow: 1, households: 4700,  schoolCount: 16, healthFacility: 3,  posyandu: 12, worshipPlace: 24,  roadLength: 85,  elevation: 900, avgSchooling: 6.1, industry: 38,  markets: 1, cooperatives: 2,  pdrb: 13500, hamlets: 18, distanceToCapital: 55, sawahPct: 15, aps: 71.2 },
-  { id: 20, name: "Sambelia",       lat: -8.3793, lng: 116.6858, population: 21900,  area: 229.77, villages: 8,  male: 10700, female: 11200, density: 95,   literacy: 77.9, unemployment: 7.6, growth: 1.0, gridCol: 7, gridRow: 0, households: 5900,  schoolCount: 18, healthFacility: 3,  posyandu: 14, worshipPlace: 28,  roadLength: 95,  elevation: 10,  avgSchooling: 6.3, industry: 45,  markets: 1, cooperatives: 2,  pdrb: 12400, hamlets: 22, distanceToCapital: 65, sawahPct: 20, aps: 72.5 },
-  { id: 21, name: "Lenek",          lat: -8.5413, lng: 116.5421, population: 32400,  area: 45.23,  villages: 8,  male: 15800, female: 16600, density: 716,  literacy: 84.1, unemployment: 5.3, growth: 1.6, gridCol: 5, gridRow: 3, households: 8700,  schoolCount: 22, healthFacility: 4,  posyandu: 18, worshipPlace: 35,  roadLength: 38,  elevation: 18,  avgSchooling: 7.2, industry: 65,  markets: 2, cooperatives: 3,  pdrb: 15800, hamlets: 28, distanceToCapital: 8,  sawahPct: 42, aps: 80.5 },
-];
+const DEFAULT_KECAMATAN: KecamatanRow[] = [];
 
 export const kecamatan: KecamatanRow[] = [];
 
@@ -158,6 +138,7 @@ export type DesaRow = {
   bpd: number;
   bpr: number;
 };
+const DEFAULT_DESA: DesaRow[] = [];
 export const desaLabuhanHaji: DesaRow[] = [];
 
 
@@ -188,35 +169,15 @@ export function updateKecamatanCoord(id: number, lat: number, lng: number) {
   }
 }
 
-const populationTrend = [
-  { year: "2019", penduduk: 1183400, laju: 1.8 },
-  { year: "2020", penduduk: 1201700, laju: 1.5 },
-  { year: "2021", penduduk: 1224300, laju: 1.9 },
-  { year: "2022", penduduk: 1248600, laju: 2.0 },
-  { year: "2023", penduduk: 1270940, laju: 1.8 },
-  { year: "2024", penduduk: 1293040, laju: 1.7 },
-];
+// Data arrays populated from Supabase (no hardcode)
+const populationTrend: { year: string; penduduk: number; laju: number }[] = [];
+const ageGroups: { name: string; value: number; color: string }[] = [];
+const monthlyData: { month: string; kelahiran: number; kematian: number }[] = [];
 
-const ageGroups = [
-  { name: "0–14 Tahun", value: 312400, color: "#3b82f6" },
-  { name: "15–64 Tahun", value: 852800, color: "#10b981" },
-  { name: "65+ Tahun", value: 127840, color: "#f59e0b" },
-];
-
-const topDistricts = [...kecamatan]
-  .sort((a, b) => b.population - a.population)
-  .slice(0, 8);
-
-const monthlyData = [
-  { month: "Jan", kelahiran: 1840, kematian: 620 },
-  { month: "Feb", kelahiran: 1720, kematian: 590 },
-  { month: "Mar", kelahiran: 1890, kematian: 640 },
-  { month: "Apr", kelahiran: 1780, kematian: 580 },
-  { month: "Mei", kelahiran: 1950, kematian: 610 },
-  { month: "Jun", kelahiran: 1820, kematian: 570 },
-  { month: "Jul", kelahiran: 1940, kematian: 630 },
-  { month: "Agt", kelahiran: 1870, kematian: 590 },
-];
+// Derived from kecamatan data (computed, not hardcoded)
+function getTopDistricts() {
+  return [...kecamatan].sort((a, b) => b.population - a.population).slice(0, 8);
+}
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 
@@ -244,7 +205,7 @@ function normalizeSearch(value: string): string {
 
 // ─── SIDEBAR ──────────────────────────────────────────────────────────────────
 
-type Page = "dashboard" | "maps" | "laporan" | "populasi" | "geographic" | "ekonomi" | "sosial";
+type Page = "dashboard" | "maps" | "labuhan_haji" | "laporan" | "populasi" | "geographic" | "ekonomi" | "sosial";
 
 const navItems: {
   id: Page;
@@ -262,8 +223,13 @@ const navItems: {
     icon: <Map size={18} />,
   },
   {
+    id: "labuhan_haji",
+    label: "Data Labuhan Haji",
+    icon: <Building2 size={18} />,
+  },
+  {
     id: "laporan",
-    label: "Data Laporan",
+    label: "Data Kecamatan",
     icon: <FileText size={18} />,
   },
   {
@@ -862,7 +828,7 @@ function DistrictBarChart() {
   ];
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <BarChart data={topDistricts} layout="vertical">
+      <BarChart data={getTopDistricts()} layout="vertical">
         <CartesianGrid
           strokeDasharray="3 3"
           stroke="rgba(0,0,0,0.07)"
@@ -890,7 +856,7 @@ function DistrictBarChart() {
           radius={[0, 4, 4, 0]}
           maxBarSize={18}
         >
-          {topDistricts.map((_, i) => (
+          {getTopDistricts().map((_: any, i: number) => (
             <Cell
               key={`bar-${i}`}
               fill={colors[i % colors.length]}
@@ -902,21 +868,10 @@ function DistrictBarChart() {
   );
 }
 
-// ─── EXTRA ANALYTICS DATA ────────────────────────────────────────────────────
+// ─── EXTRA ANALYTICS DATA (populated from Supabase) ─────────────────────────
 
-const pdrbTrend5yr = [
-  { yr: "2019", RataRata: 15800, Selong: 24200, Masbagik: 18600, Suralaga: 17200 },
-  { yr: "2020", RataRata: 15100, Selong: 23100, Masbagik: 17800, Suralaga: 16400 },
-  { yr: "2021", RataRata: 15600, Selong: 24000, Masbagik: 18200, Suralaga: 16800 },
-  { yr: "2022", RataRata: 16800, Selong: 25900, Masbagik: 19600, Suralaga: 17900 },
-  { yr: "2023", RataRata: 17600, Selong: 27200, Masbagik: 20400, Suralaga: 18600 },
-  { yr: "2024", RataRata: 16100, Selong: 28500, Masbagik: 21200, Suralaga: 19000 },
-];
-
-const literacyTrend6yr = [
-  { yr: "2019", rate: 83.2 }, { yr: "2020", rate: 83.8 }, { yr: "2021", rate: 84.2 },
-  { yr: "2022", rate: 84.6 }, { yr: "2023", rate: 85.1 }, { yr: "2024", rate: 85.6 },
-];
+const pdrbTrend5yr: Record<string, number | string>[] = [];
+const literacyTrend6yr: { yr: string; rate: number }[] = [];
 
 const LINE_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#f43f5e", "#84cc16"];
 
@@ -1159,6 +1114,7 @@ function PopulationAnalytics({
   selectedDistrict,
   onClearFocus,
   hideMapAndFocus,
+  viewLevel = "kecamatan",
 }: {
   D: any[];
   scaleFactor: number;
@@ -1166,27 +1122,28 @@ function PopulationAnalytics({
   selectedDistrict: any | null;
   onClearFocus: () => void;
   hideMapAndFocus?: boolean;
+  viewLevel?: "kecamatan" | "desa";
 }) {
   const activeRows = selectedDistrict ? [selectedDistrict] : D;
   const n = activeRows.length || 1;
-  const totalPop    = activeRows.reduce((s, k) => s + k.population, 0);
-  const totalMale   = activeRows.reduce((s, k) => s + k.male, 0);
-  const totalFemale = activeRows.reduce((s, k) => s + k.female, 0);
-  const totalArea   = activeRows.reduce((s, k) => s + k.area, 0);
-  const totalVillages = activeRows.reduce((s, k) => s + k.villages, 0);
-  const totalHamlets  = activeRows.reduce((s, k) => s + k.hamlets, 0);
-  const totalRoad     = activeRows.reduce((s, k) => s + k.roadLength, 0);
-  const totalSchools  = activeRows.reduce((s, k) => s + k.schoolCount, 0);
-  const totalHealth   = activeRows.reduce((s, k) => s + k.healthFacility, 0);
-  const avgLiteracy   = (activeRows.reduce((s, k) => s + k.literacy, 0) / n).toFixed(1);
-  const avgPdrb       = Math.round(activeRows.reduce((s, k) => s + k.pdrb, 0) / n);
+  const totalPop    = activeRows.reduce((s, k) => s + (Number(k.population) || 0), 0);
+  const totalMale   = activeRows.reduce((s, k) => s + (Number(k.male) || 0), 0);
+  const totalFemale = activeRows.reduce((s, k) => s + (Number(k.female) || 0), 0);
+  const totalArea   = activeRows.reduce((s, k) => s + (Number(k.area) || 0), 0);
+  const totalVillages = viewLevel === "desa" ? activeRows.length : activeRows.reduce((s, k) => s + (Number(k.villages) || 0), 0);
+  const totalHamlets  = activeRows.reduce((s, k) => s + (Number(k.hamlets) || 0), 0);
+  const totalRoad     = activeRows.reduce((s, k) => s + (Number(k.roadLength) || 0), 0);
+  const totalSchools  = activeRows.reduce((s, k) => s + (Number(k.schoolCount) || 0), 0);
+  const totalHealth   = activeRows.reduce((s, k) => s + (Number(k.healthFacility) || 0), 0);
+  const avgLiteracy   = (activeRows.reduce((s, k) => s + (Number(k.literacy) || 0), 0) / n).toFixed(1);
+  const avgPdrb       = Math.round(activeRows.reduce((s, k) => s + (Number(k.pdrb) || 0), 0) / n);
   const popPerSchool  = totalSchools > 0 ? Math.round(totalPop / totalSchools) : 0;
   const popPerHealth  = totalHealth > 0 ? Math.round(totalPop / totalHealth) : 0;
   const schoolHealthMix = totalSchools + totalHealth > 0 ? Math.round((totalSchools / (totalSchools + totalHealth)) * 100) : 0;
 
   const pctProduktif = 66;
   const pctPerempuan = totalPop > 0 ? Math.round((totalFemale / totalPop) * 100) : 51;
-  const pctGrowthPos = Math.round((activeRows.filter((k) => k.growth >= 1.5).length / n) * 100);
+  const pctGrowthPos = Math.round((activeRows.filter((k) => (k.growth || 0) >= 1.5).length / n) * 100);
 
   const trendScaleFactor = selectedDistrict
     ? selectedDistrict.population / 1293040
@@ -1196,15 +1153,27 @@ function PopulationAnalytics({
   const top5 = [...activeRows].sort((a, b) => b.population - a.population).slice(0, 5);
   const trendData = buildDistrictTrend(top5);
 
-  const popCols: ColDef[] = [
+  const popColsKec: ColDef[] = [
     { key: "name",       label: "Kecamatan",    render: (k) => <span className="font-semibold">{k.name}</span> },
     { key: "population", label: "Penduduk",     render: (k) => fmt(k.population) },
     { key: "male",       label: "Laki-laki",    render: (k) => fmt(k.male) },
     { key: "female",     label: "Perempuan",    render: (k) => fmt(k.female) },
     { key: "density",    label: "Kepadatan/km²",render: (k) => fmt(k.density) },
     { key: "households", label: "Jml KK",       render: (k) => fmt(k.households) },
-    { key: "growth",     label: "Laju (%)",     render: (k) => <span className={k.growth >= 2 ? "text-green-600 font-semibold" : "text-muted-foreground"}>{k.growth.toFixed(1)}%</span> },
+    { key: "growth",     label: "Laju (%)",     render: (k) => <span className={(k.growth || 0) >= 2 ? "text-green-600 font-semibold" : "text-muted-foreground"}>{(k.growth || 0).toFixed(1)}%</span> },
   ];
+
+  const popColsDesa: ColDef[] = [
+    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "population", label: "Jumlah", render: (k) => fmt(k.population) },
+    { key: "male", label: "Laki-Laki", render: (k) => fmt(k.male) },
+    { key: "female", label: "Perempuan", render: (k) => fmt(k.female) },
+    { key: "populationPercentage", label: "Persentase (%)", render: (k) => ((k.populationPercentage ?? (totalPop ? (k.population / totalPop * 100) : 0)) || 0).toFixed(2) + "%" },
+    { key: "density", label: "Kepadatan/km²", render: (k) => fmt(k.density) },
+    { key: "sexRatio", label: "Rasio J. Kelamin", render: (k) => String(k.sexRatio ?? (k.female ? (k.male / k.female * 100).toFixed(1) : 100)) },
+  ];
+
+  const popCols = viewLevel === "desa" ? popColsDesa : popColsKec;
 
   const indikatorLayananBlock = (
     <div className="bg-card border border-border rounded-xl p-5">
@@ -1269,14 +1238,14 @@ function PopulationAnalytics({
             donuts={[
               { pct: pctProduktif, label: "Usia Produktif", sublabel: "15–64 tahun dari total", color: "#3b82f6" },
               { pct: pctPerempuan, label: "Perempuan", sublabel: "% dari total penduduk", color: "#ec4899" },
-              { pct: pctGrowthPos, label: "Laju Positif", sublabel: "Kec. tumbuh ≥ 1.5%/thn", color: "#10b981" },
+              { pct: pctGrowthPos, label: viewLevel === "desa" ? "Desa Tumbuh" : "Laju Positif", sublabel: viewLevel === "desa" ? "Desa tumbuh ≥ 1.5%/thn" : "Kec. tumbuh ≥ 1.5%/thn", color: "#10b981" },
             ]}
           />
 
           <div className="bg-card border border-border rounded-xl p-5">
             <p className="text-xs font-semibold text-foreground">Statistik Wilayah</p>
             <p className="text-[10px] text-muted-foreground mt-0.5 mb-4">
-              {selectedDistrict ? `Ringkasan Kecamatan ${selectedDistrict.name}` : "Ringkasan seluruh kecamatan"}
+              {selectedDistrict ? `Ringkasan Kecamatan ${selectedDistrict.name}` : (viewLevel === "desa" ? "Ringkasan desa Labuhan Haji" : "Ringkasan seluruh kecamatan")}
             </p>
             <div className="space-y-4">
               {!hideMapAndFocus && (
@@ -1296,18 +1265,18 @@ function PopulationAnalytics({
                       </p>
                     </div>
                     <div className="flex h-12 items-end gap-1">
-                      <span className="w-3.5 rounded-t bg-blue-300 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalVillages / (selectedDistrict ? 18 : 260) * 100))}%` }} />
-                      <span className="w-3.5 rounded-t bg-blue-500 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalHamlets / (selectedDistrict ? 60 : 900) * 100))}%` }} />
-                      <span className="w-3.5 rounded-t bg-blue-700 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalRoad / (selectedDistrict ? 100 : 1200) * 100))}%` }} />
+                      <span className="w-3.5 rounded-t bg-blue-300 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalVillages / (selectedDistrict ? 18 : (viewLevel === "desa" ? 12 : 260)) * 100))}%` }} />
+                      <span className="w-3.5 rounded-t bg-blue-500 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalHamlets / (selectedDistrict ? 60 : (viewLevel === "desa" ? 129 : 900)) * 100))}%` }} />
+                      <span className="w-3.5 rounded-t bg-blue-700 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalRoad / (selectedDistrict ? 100 : (viewLevel === "desa" ? 80 : 1200)) * 100))}%` }} />
                     </div>
                   </div>
                 </div>
               )}
 
               {[
-                { label: "Desa/Kel.", value: fmt(totalVillages), note: "unit administrasi", pct: Math.min(100, totalVillages / (selectedDistrict ? 18 : 260) * 100), color: "#f59e0b" },
-                { label: "Dusun", value: fmt(totalHamlets), note: "sebaran permukiman", pct: Math.min(100, totalHamlets / (selectedDistrict ? 60 : 900) * 100), color: "#14b8a6" },
-                { label: "Panjang Jalan", value: `${fmt(totalRoad)} km`, note: "akses wilayah", pct: Math.min(100, totalRoad / (selectedDistrict ? 100 : 1200) * 100), color: "#0ea5e9" },
+                { label: viewLevel === "desa" ? "Jumlah Desa" : "Desa/Kel.", value: fmt(totalVillages), note: "unit administrasi", pct: Math.min(100, totalVillages / (selectedDistrict ? 18 : (viewLevel === "desa" ? 12 : 260)) * 100), color: "#f59e0b" },
+                { label: "Dusun", value: fmt(totalHamlets), note: "sebaran permukiman", pct: Math.min(100, totalHamlets / (selectedDistrict ? 60 : (viewLevel === "desa" ? 129 : 900)) * 100), color: "#14b8a6" },
+                { label: "Panjang Jalan", value: `${fmt(totalRoad)} km`, note: "akses wilayah", pct: Math.min(100, totalRoad / (selectedDistrict ? 100 : (viewLevel === "desa" ? 80 : 1200)) * 100), color: "#0ea5e9" },
               ].map((item) => (
                 <div key={item.label}>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
@@ -1450,8 +1419,8 @@ function PopulationAnalytics({
         )}
 
         <div className="bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground">Perbandingan 5 Kecamatan Terpadat 2020–2024</p>
-          <p className="text-[10px] text-muted-foreground mb-2">Tren populasi multi-kecamatan</p>
+          <p className="text-xs font-semibold text-foreground">{viewLevel === "desa" ? "Perbandingan 5 Desa Terpadat 2020–2024" : "Perbandingan 5 Kecamatan Terpadat 2020–2024"}</p>
+          <p className="text-[10px] text-muted-foreground mb-2">{viewLevel === "desa" ? "Tren populasi multi-desa Labuhan Haji" : "Tren populasi multi-kecamatan"}</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3">
             {top5.map((k, i) => (
               <div key={k.id} className="flex items-center gap-1.5">
@@ -1475,7 +1444,7 @@ function PopulationAnalytics({
 
         <div className="bg-card border border-border rounded-xl p-4 min-h-[312px]">
           <p className="text-xs font-semibold text-foreground">Kelahiran vs Kematian 2024</p>
-          <p className="text-[10px] text-muted-foreground mb-2">Vital statistik bulanan kabupaten</p>
+          <p className="text-[10px] text-muted-foreground mb-2">{viewLevel === "desa" ? "Vital statistik bulanan desa Labuhan Haji" : "Vital statistik bulanan kabupaten"}</p>
           <div className="flex gap-4 mb-3">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Kelahiran</div>
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-rose-500 inline-block" /> Kematian</div>
@@ -1499,7 +1468,7 @@ function PopulationAnalytics({
         <div className="px-4 py-3 border-b border-border flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-foreground">Tabel Rekapitulasi Kependudukan</p>
-            <p className="text-[10px] text-muted-foreground">{D.length} kecamatan — diurutkan berdasarkan populasi</p>
+            <p className="text-[10px] text-muted-foreground">{D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} — diurutkan berdasarkan populasi</p>
           </div>
           <span className="text-[10px] font-sans font-semibold text-muted-foreground bg-secondary px-2 py-1 rounded">{fmt(totalPop)} jiwa</span>
         </div>
@@ -1511,31 +1480,39 @@ function PopulationAnalytics({
 
 // ─── GEOGRAFIS ANALYTICS ──────────────────────────────────────────────────────
 
-function GeografisAnalytics({ D }: { D: any[] }) {
+function GeografisAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?: "kecamatan" | "desa" }) {
   const n = D.length || 1;
-  const avgSawah  = D.reduce((s, k) => s + k.sawahPct, 0) / n;
-  const totalArea = D.reduce((s, k) => s + k.area, 0);
+  const avgSawah  = D.reduce((s, k) => s + (Number(k.sawahPct) || 0), 0) / n;
+  const totalArea = D.reduce((s, k) => s + (Number(k.area) || 0), 0);
 
   const pctSawah   = Math.round(avgSawah);
-  const pctBesar   = Math.round((D.filter((k) => k.villages > 8).length / n) * 100);
-  const pctDataran = Math.round((D.filter((k) => k.elevation < 100).length / n) * 100);
+  const pctBesar   = viewLevel === "desa" ? Math.round((D.filter((k) => (k.area || 0) > 3).length / n) * 100) : Math.round((D.filter((k) => (k.villages || 0) > 8).length / n) * 100);
+  const pctDataran = Math.round((D.filter((k) => (k.elevation || 0) < 100).length / n) * 100);
 
   const byArea     = [...D].sort((a, b) => b.area - a.area);
   const byDensity  = [...D].sort((a, b) => b.density - a.density).slice(0, 8);
   const roadVsArea = [...D].sort((a, b) => b.area - a.area).slice(0, 8).map((k) => ({
-    name: k.name, area: Math.round(k.area), road: k.roadLength,
+    name: k.name, area: Math.round(k.area || 0), road: k.roadLength || 0,
   }));
 
-  const geoCols: ColDef[] = [
+  const geoColsKec: ColDef[] = [
     { key: "name",              label: "Kecamatan",      render: (k) => <span className="font-semibold">{k.name}</span> },
-    { key: "area",              label: "Luas (km²)",     render: (k) => k.area.toFixed(2) },
-    { key: "villages",          label: "Desa/Kel",       render: (k) => String(k.villages) },
-    { key: "hamlets",           label: "Dusun",          render: (k) => String(k.hamlets) },
-    { key: "roadLength",        label: "Jalan (km)",     render: (k) => String(k.roadLength) },
-    { key: "elevation",         label: "Elevasi (m)",    render: (k) => String(k.elevation) },
-    { key: "sawahPct",          label: "Sawah (%)",      render: (k) => k.sawahPct.toFixed(0) + "%" },
-    { key: "distanceToCapital", label: "Jarak Kab (km)", render: (k) => String(k.distanceToCapital) },
+    { key: "area",              label: "Luas (km²)",     render: (k) => (k.area || 0).toFixed(2) },
+    { key: "villages",          label: "Desa/Kel",       render: (k) => String(k.villages || 0) },
+    { key: "hamlets",           label: "Dusun",          render: (k) => String(k.hamlets || 0) },
+    { key: "roadLength",        label: "Jalan (km)",     render: (k) => String(k.roadLength || 0) },
+    { key: "elevation",         label: "Elevasi (m)",    render: (k) => String(k.elevation || 0) },
+    { key: "sawahPct",          label: "Sawah (%)",      render: (k) => (k.sawahPct || 0).toFixed(0) + "%" },
+    { key: "distanceToCapital", label: "Jarak Kab (km)", render: (k) => String(k.distanceToCapital || 0) },
   ];
+
+  const geoColsDesa: ColDef[] = [
+    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "area", label: "Luas Total (sq.km)", render: (k) => (k.area || 0).toFixed(2) },
+    { key: "areaPercentage", label: "Persentase Luas (%)", render: (k) => ((k.areaPercentage ?? (totalArea ? (k.area / totalArea * 100) : 0)) || 0).toFixed(2) + "%" },
+  ];
+
+  const geoCols = viewLevel === "desa" ? geoColsDesa : geoColsKec;
 
   return (
     <div className="space-y-5">
@@ -1545,13 +1522,13 @@ function GeografisAnalytics({ D }: { D: any[] }) {
           sub="Distribusi lahan dan topografi"
           donuts={[
             { pct: pctSawah,   label: "Lahan Sawah",    sublabel: "Rata-rata dari total lahan",   color: "#10b981" },
-            { pct: pctBesar,   label: "Kec. Besar",     sublabel: "Kecamatan dgn lebih dari 8 desa", color: "#0ea5e9" },
+            { pct: pctBesar,   label: viewLevel === "desa" ? "Desa Luas (>3km²)" : "Kec. Besar (>8 Desa)", sublabel: viewLevel === "desa" ? "Desa dengan lahan luas" : "Kecamatan dgn lebih dari 8 desa", color: "#0ea5e9" },
             { pct: pctDataran, label: "Dataran Rendah", sublabel: "Elevasi di bawah 100 mdpl",    color: "#f59e0b" },
           ]}
         />
         <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground">Luas Wilayah per Kecamatan</p>
-          <p className="text-[10px] text-muted-foreground mb-3">{D.length} kecamatan — total {totalArea.toFixed(0)} km²</p>
+          <p className="text-xs font-semibold text-foreground">{viewLevel === "desa" ? "Luas Wilayah per Desa" : "Luas Wilayah per Kecamatan"}</p>
+          <p className="text-[10px] text-muted-foreground mb-3">{D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} — total {totalArea.toFixed(0)} km²</p>
           <ResponsiveContainer width="100%" height={195}>
             <BarChart data={byArea} layout="vertical" margin={{ left: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" horizontal={false} />
@@ -1569,7 +1546,7 @@ function GeografisAnalytics({ D }: { D: any[] }) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">Kepadatan Penduduk (Jiwa / km²)</p>
-          <p className="text-[10px] text-muted-foreground mb-3">8 kecamatan dengan kepadatan tertinggi</p>
+          <p className="text-[10px] text-muted-foreground mb-3">{D.length > 8 ? "8" : D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} dengan kepadatan tertinggi</p>
           <ResponsiveContainer width="100%" height={210}>
             <BarChart data={byDensity} layout="vertical" margin={{ left: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" horizontal={false} />
@@ -1585,7 +1562,7 @@ function GeografisAnalytics({ D }: { D: any[] }) {
 
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">Luas Wilayah vs Panjang Jalan</p>
-          <p className="text-[10px] text-muted-foreground mb-2">8 kecamatan terluas — infrastruktur jalan</p>
+          <p className="text-[10px] text-muted-foreground mb-2">{D.length > 8 ? "8" : D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} terluas — infrastruktur jalan</p>
           <div className="flex gap-4 mb-3">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Luas (km²)</div>
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-sky-500 inline-block" /> Jalan (km)</div>
@@ -1607,7 +1584,7 @@ function GeografisAnalytics({ D }: { D: any[] }) {
         <div className="px-4 py-3 border-b border-border flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-foreground">Tabel Rekapitulasi Data Geografis</p>
-            <p className="text-[10px] text-muted-foreground">{D.length} kecamatan — diurutkan berdasarkan luas wilayah</p>
+            <p className="text-[10px] text-muted-foreground">{D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} — diurutkan berdasarkan luas wilayah</p>
           </div>
           <span className="text-[10px] font-sans font-semibold text-muted-foreground bg-secondary px-2 py-1 rounded">{totalArea.toFixed(1)} km²</span>
         </div>
@@ -1619,34 +1596,42 @@ function GeografisAnalytics({ D }: { D: any[] }) {
 
 // ─── EKONOMI ANALYTICS ────────────────────────────────────────────────────────
 
-function EkonomiAnalytics({ D }: { D: any[] }) {
+function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?: "kecamatan" | "desa" }) {
   const n = D.length || 1;
-  const avgPdrb = Math.round(D.reduce((s, k) => s + k.pdrb, 0) / n);
+  const avgPdrb = Math.round(D.reduce((s, k) => s + (Number(k.pdrb) || 0), 0) / n);
 
-  const byPdrb  = [...D].sort((a, b) => b.pdrb - a.pdrb).slice(0, 8);
-  const byUnemp = [...D].sort((a, b) => b.unemployment - a.unemployment).slice(0, 8);
-  const mixedEko = [...D].sort((a, b) => b.pdrb - a.pdrb).slice(0, 8).map((k) => ({
+  const byPdrb  = [...D].sort((a, b) => (b.pdrb || 0) - (a.pdrb || 0)).slice(0, 8);
+  const byUnemp = [...D].sort((a, b) => (b.unemployment || 0) - (a.unemployment || 0)).slice(0, 8);
+  const mixedEko = [...D].sort((a, b) => (b.pdrb || 0) - (a.pdrb || 0)).slice(0, 8).map((k) => ({
     name: k.name,
-    pengangguran: k.unemployment,
-    pasar: k.markets * 5,
-    industri: Math.round(k.industry / 10),
+    pengangguran: k.unemployment || 0,
+    pasar: (k.markets || 0) * 5,
+    industri: Math.round((k.industry || 0) / 10),
   }));
 
-  const ekoCols: ColDef[] = [
+  const ekoColsKec: ColDef[] = [
     { key: "name",         label: "Kecamatan",        render: (k) => <span className="font-semibold">{k.name}</span> },
     { key: "pdrb",         label: "PDRB (ribu Rp)",   render: (k) => fmt(k.pdrb) },
-    { key: "unemployment", label: "Pengangguran (%)",  render: (k) => <span className={k.unemployment > 6 ? "text-red-500 font-semibold" : ""}>{k.unemployment.toFixed(1)}%</span> },
-    { key: "markets",      label: "Pasar",            render: (k) => String(k.markets) },
-    { key: "industry",     label: "Industri RT",      render: (k) => String(k.industry) },
-    { key: "cooperatives", label: "Koperasi",         render: (k) => String(k.cooperatives) },
-    { key: "growth",       label: "Laju Pop (%)",     render: (k) => k.growth.toFixed(1) + "%" },
+    { key: "unemployment", label: "Pengangguran (%)",  render: (k) => <span className={(k.unemployment || 0) > 6 ? "text-red-500 font-semibold" : ""}>{(k.unemployment || 0).toFixed(1)}%</span> },
+    { key: "markets",      label: "Pasar",            render: (k) => String(k.markets || 0) },
+    { key: "industry",     label: "Industri RT",      render: (k) => String(k.industry || 0) },
+    { key: "cooperatives", label: "Koperasi",         render: (k) => String(k.cooperatives || 0) },
+    { key: "growth",       label: "Laju Pop (%)",     render: (k) => (k.growth || 0).toFixed(1) + "%" },
   ];
+
+  const ekoColsDesa: ColDef[] = [
+    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "bankUmum", label: "Bank Umum Pemerintah", render: (k) => String(k.bankUmum ?? 0) },
+    { key: "bpr", label: "BPR", render: (k) => String(k.bpr ?? 0) },
+  ];
+
+  const ekoCols = viewLevel === "desa" ? ekoColsDesa : ekoColsKec;
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <ThreeDonutCard
-          title="Struktur Ekonomi Kabupaten"
+          title={viewLevel === "desa" ? "Struktur Ekonomi Desa" : "Struktur Ekonomi Kabupaten"}
           sub="Komposisi sektor dan tenaga kerja"
           donuts={[
             { pct: 42, label: "Sektor Primer",     sublabel: "Pertanian & perikanan",   color: "#f59e0b" },
@@ -1656,7 +1641,7 @@ function EkonomiAnalytics({ D }: { D: any[] }) {
         />
         <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">Tren PDRB Per Kapita 2019–2024</p>
-          <p className="text-[10px] text-muted-foreground mb-3">Ribu rupiah — Selong, Masbagik, Suralaga vs rata-rata kabupaten</p>
+          <p className="text-[10px] text-muted-foreground mb-3">{viewLevel === "desa" ? "Ribu rupiah — Desa Labuhan Haji vs rata-rata" : "Ribu rupiah — Selong, Masbagik, Suralaga vs rata-rata kabupaten"}</p>
           <ResponsiveContainer width="100%" height={195}>
             <LineChart data={pdrbTrend5yr}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
@@ -1664,7 +1649,7 @@ function EkonomiAnalytics({ D }: { D: any[] }) {
               <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
               <Tooltip formatter={(v, name) => ["Rp " + fmt(Number(v)) + " rb", String(name)]} />
               <Legend wrapperStyle={{ fontSize: 10 }} iconSize={10} />
-              <Line type="monotone" dataKey="RataRata" name="Rata-rata Kab" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+              <Line type="monotone" dataKey="RataRata" name={viewLevel === "desa" ? "Rata-rata Desa" : "Rata-rata Kab"} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
               <Line type="monotone" dataKey="Selong"   name="Selong"       stroke="#f59e0b" strokeWidth={2}   dot={{ r: 3 }} />
               <Line type="monotone" dataKey="Masbagik" name="Masbagik"     stroke="#10b981" strokeWidth={2}   dot={{ r: 3 }} />
               <Line type="monotone" dataKey="Suralaga" name="Suralaga"     stroke="#8b5cf6" strokeWidth={2}   dot={{ r: 3 }} />
@@ -1676,7 +1661,7 @@ function EkonomiAnalytics({ D }: { D: any[] }) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">PDRB Per Kapita Tertinggi</p>
-          <p className="text-[10px] text-muted-foreground mb-3">Ribu rupiah per kapita — 8 kecamatan</p>
+          <p className="text-[10px] text-muted-foreground mb-3">Ribu rupiah per kapita — {D.length > 8 ? "8" : D.length} {viewLevel === "desa" ? "desa" : "kecamatan"}</p>
           <ResponsiveContainer width="100%" height={210}>
             <BarChart data={byPdrb} layout="vertical" margin={{ left: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" horizontal={false} />
@@ -1692,7 +1677,7 @@ function EkonomiAnalytics({ D }: { D: any[] }) {
 
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">Pengangguran, Pasar & Industri RT</p>
-          <p className="text-[10px] text-muted-foreground mb-2">Multi-indikator ekonomi — 8 kec PDRB tertinggi</p>
+          <p className="text-[10px] text-muted-foreground mb-2">Multi-indikator ekonomi — {D.length > 8 ? "8" : D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} PDRB tertinggi</p>
           <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-rose-500 inline-block" /> Pengangguran (%)</div>
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-amber-400 inline-block" /> Pasar ×5</div>
@@ -1716,11 +1701,11 @@ function EkonomiAnalytics({ D }: { D: any[] }) {
         <div className="px-4 py-3 border-b border-border flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-foreground">Tabel Rekapitulasi Data Ekonomi</p>
-            <p className="text-[10px] text-muted-foreground">{D.length} kecamatan — diurutkan berdasarkan PDRB</p>
+            <p className="text-[10px] text-muted-foreground">{D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} — diurutkan berdasarkan PDRB</p>
           </div>
           <span className="text-[10px] font-sans font-semibold text-muted-foreground bg-secondary px-2 py-1 rounded">Rp {fmt(avgPdrb)} rb avg</span>
         </div>
-        <DataTable cols={ekoCols} rows={[...D].sort((a, b) => b.pdrb - a.pdrb)} />
+        <DataTable cols={ekoCols} rows={[...D].sort((a, b) => (b.pdrb || 0) - (a.pdrb || 0))} />
       </div>
     </div>
   );
@@ -1728,27 +1713,35 @@ function EkonomiAnalytics({ D }: { D: any[] }) {
 
 // ─── SOSIAL ANALYTICS ─────────────────────────────────────────────────────────
 
-function SosialAnalytics({ D }: { D: any[] }) {
+function SosialAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?: "kecamatan" | "desa" }) {
   const n = D.length || 1;
-  const avgLit = D.reduce((s, k) => s + k.literacy, 0) / n;
-  const avgAps = D.reduce((s, k) => s + k.aps, 0) / n;
+  const avgLit = D.reduce((s, k) => s + (Number(k.literacy) || 0), 0) / n;
+  const avgAps = D.reduce((s, k) => s + (Number(k.aps) || 0), 0) / n;
 
-  const byAps    = [...D].sort((a, b) => b.aps - a.aps).slice(0, 8);
-  const byHealth = [...D].sort((a, b) => b.posyandu - a.posyandu).slice(0, 8).map((k) => ({
-    name: k.name, posyandu: k.posyandu, healthFacility: k.healthFacility, worshipPlace: Math.round(k.worshipPlace / 3),
+  const byAps    = [...D].sort((a, b) => (b.aps || 0) - (a.aps || 0)).slice(0, 8);
+  const byHealth = [...D].sort((a, b) => (b.posyandu || 0) - (a.posyandu || 0)).slice(0, 8).map((k) => ({
+    name: k.name, posyandu: k.posyandu || 0, healthFacility: k.healthFacility || 0, worshipPlace: Math.round((k.worshipPlace || 0) / 3),
   }));
-  const bySchool = [...D].sort((a, b) => b.schoolCount - a.schoolCount).slice(0, 8);
+  const bySchool = [...D].sort((a, b) => (b.schoolCount || 0) - (a.schoolCount || 0)).slice(0, 8);
 
-  const sosialCols: ColDef[] = [
+  const sosialColsKec: ColDef[] = [
     { key: "name",           label: "Kecamatan",           render: (k) => <span className="font-semibold">{k.name}</span> },
-    { key: "literacy",       label: "Melek Huruf (%)",      render: (k) => <span className={k.literacy >= 90 ? "text-violet-600 font-semibold" : ""}>{k.literacy.toFixed(1)}%</span> },
-    { key: "avgSchooling",   label: "Lama Sekolah (thn)",   render: (k) => k.avgSchooling.toFixed(1) },
-    { key: "schoolCount",    label: "Sekolah",              render: (k) => String(k.schoolCount) },
-    { key: "healthFacility", label: "Puskesmas/Pustu",      render: (k) => String(k.healthFacility) },
-    { key: "posyandu",       label: "Posyandu",             render: (k) => String(k.posyandu) },
-    { key: "aps",            label: "APS (%)",              render: (k) => k.aps.toFixed(1) + "%" },
-    { key: "worshipPlace",   label: "Tempat Ibadah",        render: (k) => String(k.worshipPlace) },
+    { key: "literacy",       label: "Melek Huruf (%)",      render: (k) => <span className={(k.literacy || 0) >= 90 ? "text-violet-600 font-semibold" : ""}>{(k.literacy || 0).toFixed(1)}%</span> },
+    { key: "avgSchooling",   label: "Lama Sekolah (thn)",   render: (k) => (k.avgSchooling || 0).toFixed(1) },
+    { key: "schoolCount",    label: "Sekolah",              render: (k) => String(k.schoolCount || 0) },
+    { key: "healthFacility", label: "Puskesmas/Pustu",      render: (k) => String(k.healthFacility || 0) },
+    { key: "posyandu",       label: "Posyandu",             render: (k) => String(k.posyandu || 0) },
+    { key: "aps",            label: "APS (%)",              render: (k) => (k.aps || 0).toFixed(1) + "%" },
+    { key: "worshipPlace",   label: "Tempat Ibadah",        render: (k) => String(k.worshipPlace || 0) },
   ];
+
+  const sosialColsDesa: ColDef[] = [
+    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "hamlets", label: "Dusun", render: (k) => String(k.hamlets ?? 0) },
+    { key: "rt", label: "Rukun Tetangga (RT)", render: (k) => String(k.rt ?? 0) },
+  ];
+
+  const sosialCols = viewLevel === "desa" ? sosialColsDesa : sosialColsKec;
 
   return (
     <div className="space-y-5">
@@ -1757,14 +1750,14 @@ function SosialAnalytics({ D }: { D: any[] }) {
           title="Indikator Sosial Utama"
           sub="Pendidikan, kesehatan & partisipasi"
           donuts={[
-            { pct: Math.round(avgLit), label: "Melek Huruf",      sublabel: "Rata-rata kecamatan",     color: "#8b5cf6" },
+            { pct: Math.round(avgLit), label: "Melek Huruf",      sublabel: viewLevel === "desa" ? "Rata-rata desa" : "Rata-rata kecamatan",     color: "#8b5cf6" },
             { pct: Math.round(avgAps), label: "APS Rata-rata",    sublabel: "Angka partisipasi sekolah", color: "#3b82f6" },
             { pct: 78,                 label: "Cakupan Posyandu", sublabel: "Estimasi cakupan aktif",   color: "#ec4899" },
           ]}
         />
         <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground">Tren Melek Huruf Kabupaten 2019–2024</p>
-          <p className="text-[10px] text-muted-foreground mb-3">Rata-rata tingkat melek huruf kabupaten (%)</p>
+          <p className="text-xs font-semibold text-foreground">{viewLevel === "desa" ? "Tren Melek Huruf Desa 2019–2024" : "Tren Melek Huruf Kabupaten 2019–2024"}</p>
+          <p className="text-[10px] text-muted-foreground mb-3">{viewLevel === "desa" ? "Rata-rata tingkat melek huruf desa (%)" : "Rata-rata tingkat melek huruf kabupaten (%)"}</p>
           <ResponsiveContainer width="100%" height={195}>
             <AreaChart data={literacyTrend6yr}>
               <defs>
@@ -1786,7 +1779,7 @@ function SosialAnalytics({ D }: { D: any[] }) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">Angka Partisipasi Sekolah (APS)</p>
-          <p className="text-[10px] text-muted-foreground mb-3">8 kecamatan dengan APS tertinggi (%)</p>
+          <p className="text-[10px] text-muted-foreground mb-3">{D.length > 8 ? "8" : D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} dengan APS tertinggi (%)</p>
           <ResponsiveContainer width="100%" height={210}>
             <BarChart data={byAps} layout="vertical" margin={{ left: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" horizontal={false} />
@@ -1802,7 +1795,7 @@ function SosialAnalytics({ D }: { D: any[] }) {
 
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs font-semibold text-foreground">Posyandu, Puskesmas & Tempat Ibadah</p>
-          <p className="text-[10px] text-muted-foreground mb-2">Fasilitas sosial per kecamatan (8 teratas)</p>
+          <p className="text-[10px] text-muted-foreground mb-2">Fasilitas sosial per {viewLevel === "desa" ? "desa" : "kecamatan"} ({D.length > 8 ? "8 teratas" : "semua"})</p>
           <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3">
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-pink-500 inline-block" /> Posyandu</div>
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-rose-500 inline-block" /> Puskesmas+</div>
@@ -1826,11 +1819,11 @@ function SosialAnalytics({ D }: { D: any[] }) {
         <div className="px-4 py-3 border-b border-border flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-foreground">Tabel Rekapitulasi Data Sosial</p>
-            <p className="text-[10px] text-muted-foreground">{D.length} kecamatan — diurutkan berdasarkan melek huruf</p>
+            <p className="text-[10px] text-muted-foreground">{D.length} {viewLevel === "desa" ? "desa" : "kecamatan"} — diurutkan berdasarkan melek huruf</p>
           </div>
           <span className="text-[10px] font-sans font-semibold text-muted-foreground bg-secondary px-2 py-1 rounded">{avgLit.toFixed(1)}% avg</span>
         </div>
-        <DataTable cols={sosialCols} rows={[...D].sort((a, b) => b.literacy - a.literacy)} />
+        <DataTable cols={sosialCols} rows={[...D].sort((a, b) => (b.literacy || 0) - (a.literacy || 0))} />
       </div>
     </div>
   );
@@ -1897,31 +1890,31 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
   const statRows = selectedDistrict ? [selectedDistrict] : filteredKec;
   const n = statRows.length || 1;
 
-  const totalPop       = statRows.reduce((s, k) => s + k.population, 0);
-  const totalMale      = statRows.reduce((s, k) => s + k.male, 0);
-  const totalFemale    = statRows.reduce((s, k) => s + k.female, 0);
-  const totalArea      = statRows.reduce((s, k) => s + k.area, 0);
-  const totalVillages  = statRows.reduce((s, k) => s + ((k as any).villages || 0), 0);
-  const totalHH        = statRows.reduce((s, k) => s + k.households, 0);
-  const totalSchools   = statRows.reduce((s, k) => s + k.schoolCount, 0);
-  const totalHealth    = statRows.reduce((s, k) => s + k.healthFacility, 0);
-  const totalPostyandu = statRows.reduce((s, k) => s + k.posyandu, 0);
-  const totalWorship   = statRows.reduce((s, k) => s + k.worshipPlace, 0);
-  const totalIndustry  = statRows.reduce((s, k) => s + k.industry, 0);
-  const totalMarkets   = statRows.reduce((s, k) => s + k.markets, 0);
-  const totalCoops     = statRows.reduce((s, k) => s + k.cooperatives, 0);
-  const totalHamlets   = statRows.reduce((s, k) => s + k.hamlets, 0);
-  const totalRoad      = statRows.reduce((s, k) => s + k.roadLength, 0);
+  const totalPop       = statRows.reduce((s, k) => s + (Number(k.population) || 0), 0);
+  const totalMale      = statRows.reduce((s, k) => s + (Number(k.male) || 0), 0);
+  const totalFemale    = statRows.reduce((s, k) => s + (Number(k.female) || 0), 0);
+  const totalArea      = statRows.reduce((s, k) => s + (Number(k.area) || 0), 0);
+  const totalVillages  = viewLevel === "desa" ? statRows.length : statRows.reduce((s, k) => s + (Number((k as any).villages) || 0), 0);
+  const totalHH        = statRows.reduce((s, k) => s + (Number(k.households) || 0), 0);
+  const totalSchools   = statRows.reduce((s, k) => s + (Number(k.schoolCount) || 0), 0);
+  const totalHealth    = statRows.reduce((s, k) => s + (Number(k.healthFacility) || 0), 0);
+  const totalPostyandu = statRows.reduce((s, k) => s + (Number(k.posyandu) || 0), 0);
+  const totalWorship   = statRows.reduce((s, k) => s + (Number(k.worshipPlace) || 0), 0);
+  const totalIndustry  = statRows.reduce((s, k) => s + (Number(k.industry) || 0), 0);
+  const totalMarkets   = statRows.reduce((s, k) => s + (Number(k.markets) || 0), 0);
+  const totalCoops     = statRows.reduce((s, k) => s + (Number(k.cooperatives) || 0), 0);
+  const totalHamlets   = statRows.reduce((s, k) => s + (Number(k.hamlets) || 0), 0);
+  const totalRoad      = statRows.reduce((s, k) => s + (Number(k.roadLength) || 0), 0);
 
   const avgDensity  = totalArea > 0 ? Math.round(totalPop / totalArea) : 0;
-  const avgLiteracy = (statRows.reduce((s, k) => s + k.literacy, 0) / n).toFixed(1);
-  const avgUnemp    = (statRows.reduce((s, k) => s + k.unemployment, 0) / n).toFixed(1);
-  const avgGrowth   = (statRows.reduce((s, k) => s + k.growth, 0) / n).toFixed(1);
-  const avgSchool   = (statRows.reduce((s, k) => s + k.avgSchooling, 0) / n).toFixed(1);
-  const avgPdrb     = Math.round(statRows.reduce((s, k) => s + k.pdrb, 0) / n);
-  const avgAps      = (statRows.reduce((s, k) => s + k.aps, 0) / n).toFixed(1);
-  const avgElev     = Math.round(statRows.reduce((s, k) => s + k.elevation, 0) / n);
-  const avgSawah    = (statRows.reduce((s, k) => s + k.sawahPct, 0) / n).toFixed(1);
+  const avgLiteracy = (statRows.reduce((s, k) => s + (Number(k.literacy) || 0), 0) / n).toFixed(1);
+  const avgUnemp    = (statRows.reduce((s, k) => s + (Number(k.unemployment) || 0), 0) / n).toFixed(1);
+  const avgGrowth   = (statRows.reduce((s, k) => s + (Number(k.growth) || 0), 0) / n).toFixed(1);
+  const avgSchool   = (statRows.reduce((s, k) => s + (Number(k.avgSchooling) || 0), 0) / n).toFixed(1);
+  const avgPdrb     = Math.round(statRows.reduce((s, k) => s + (Number(k.pdrb) || 0), 0) / n);
+  const avgAps      = (statRows.reduce((s, k) => s + (Number(k.aps) || 0), 0) / n).toFixed(1);
+  const avgElev     = Math.round(statRows.reduce((s, k) => s + (Number(k.elevation) || 0), 0) / n);
+  const avgSawah    = (statRows.reduce((s, k) => s + (Number(k.sawahPct) || 0), 0) / n).toFixed(1);
   const sexRatio    = totalFemale > 0 ? (totalMale / totalFemale * 100).toFixed(1) : "0";
   const scaleFactor = statRows.length === 1 ? statRows[0].population / 1293040 : 1;
 
@@ -1929,43 +1922,43 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
 
   const cards: Record<Category, CardDef[]> = {
     penduduk: [
-      { icon: <Users size={17} />,      label: "Total Penduduk",         value: fmtK(totalPop),                            sub: "Jiwa terdaftar 2024",                                       color: "bg-blue-50",   iconColor: "text-blue-600",   trend: parseFloat(avgGrowth), bgImage: bg1 },
-      { icon: <Users size={17} />,      label: "Laki-laki",              value: fmtK(totalMale),                           sub: (totalPop ? ((totalMale / totalPop) * 100).toFixed(1) : "0") + "% dari total",  color: "bg-sky-50",    iconColor: "text-sky-600"   },
-      { icon: <Heart size={17} />,      label: "Perempuan",              value: fmtK(totalFemale),                         sub: (totalPop ? ((totalFemale / totalPop) * 100).toFixed(1) : "0") + "% dari total", color: "bg-rose-50",   iconColor: "text-rose-500"  },
+      { icon: <Users size={17} />,      label: "Total Penduduk",         value: fmtK(totalPop),                            sub: viewLevel === "desa" ? "Penduduk Desa 2024" : "Jiwa terdaftar 2024",                                       color: "bg-blue-50",   iconColor: "text-blue-600",   trend: parseFloat(avgGrowth), bgImage: bg1 },
+      { icon: <Users size={17} />,      label: "Laki-laki",              value: fmtK(totalMale),                           sub: (totalPop ? ((totalMale / totalPop) * 100).toFixed(1) : "0") + "% dari total desa",  color: "bg-sky-50",    iconColor: "text-sky-600"   },
+      { icon: <Heart size={17} />,      label: "Perempuan",              value: fmtK(totalFemale),                         sub: (totalPop ? ((totalFemale / totalPop) * 100).toFixed(1) : "0") + "% dari total desa", color: "bg-rose-50",   iconColor: "text-rose-500"  },
       { icon: <Activity size={17} />,   label: "Rasio Jenis Kelamin",    value: sexRatio,                                  sub: "Laki per 100 perempuan",                                    color: "bg-purple-50", iconColor: "text-purple-600" },
-      { icon: <Building2 size={17} />,  label: "Kepadatan Penduduk",     value: fmt(avgDensity) + "/km²",             sub: "Jiwa per km persegi",                                       color: "bg-cyan-50",   iconColor: "text-cyan-600"   },
+      { icon: <Building2 size={17} />,  label: "Kepadatan Penduduk",     value: fmt(avgDensity) + "/km²",             sub: viewLevel === "desa" ? "Kepadatan rata-rata desa" : "Jiwa per km persegi",  color: "bg-cyan-50",   iconColor: "text-cyan-600"   },
       { icon: <Layers size={17} />,     label: "Jumlah KK",              value: fmtK(totalHH),                             sub: "Kepala keluarga terdaftar",                                 color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <TrendingUp size={17} />, label: "Laju Pertumbuhan",       value: "+" + avgGrowth + "%",                     sub: "Per tahun 2023–2024",                                  color: "bg-teal-50",   iconColor: "text-teal-600",  trend: parseFloat(avgGrowth) },
+      { icon: <TrendingUp size={17} />, label: "Laju Pertumbuhan",       value: "+" + avgGrowth + "%",                     sub: viewLevel === "desa" ? "Rata-rata desa 2023–2024" : "Per tahun 2023–2024", color: "bg-teal-50",   iconColor: "text-teal-600",  trend: parseFloat(avgGrowth) },
       { icon: <Users size={17} />,      label: "Usia Produktif 15–64", value: fmtK(Math.round(totalPop * 0.659)),   sub: "65.9% dari total penduduk",                                 color: "bg-indigo-50", iconColor: "text-indigo-600" },
     ],
     geografis: [
-      { icon: <Map size={17} />,        label: "Luas Wilayah Total",     value: totalArea.toFixed(0) + " km²",        sub: "Wilayah yang dipilih",               color: "bg-green-50",  iconColor: "text-green-600", bgImage: bg2 },
-      { icon: <Building2 size={17} />,  label: "Jumlah Desa/Kel.",       value: String(totalVillages),                     sub: "Desa dan kelurahan aktif",           color: "bg-teal-50",   iconColor: "text-teal-600"   },
-      { icon: <MapPin size={17} />,     label: "Jumlah Dusun",           value: String(totalHamlets),                      sub: "Dusun/lingkungan",                   color: "bg-sky-50",    iconColor: "text-sky-600"    },
-      { icon: <Activity size={17} />,   label: "Panjang Jalan",          value: totalRoad.toFixed(0) + " km",              sub: "Total jaringan jalan",               color: "bg-blue-50",   iconColor: "text-blue-600"   },
+      { icon: <Map size={17} />,        label: "Luas Wilayah Total",     value: totalArea.toFixed(0) + " km²",        sub: viewLevel === "desa" ? "Wilayah desa Labuhan Haji" : "Wilayah yang dipilih", color: "bg-green-50",  iconColor: "text-green-600", bgImage: bg2 },
+      { icon: <Building2 size={17} />,  label: viewLevel === "desa" ? "Jumlah Desa" : "Jumlah Desa/Kel.", value: String(statRows.length), sub: viewLevel === "desa" ? "Desa di Labuhan Haji" : "Desa dan kelurahan aktif", color: "bg-teal-50", iconColor: "text-teal-600" },
+      { icon: <MapPin size={17} />,     label: "Jumlah Dusun",           value: String(totalHamlets),                      sub: "Dusun/lingkungan desa",              color: "bg-sky-50",    iconColor: "text-sky-600"    },
+      { icon: <Activity size={17} />,   label: "Panjang Jalan",          value: totalRoad.toFixed(0) + " km",              sub: "Jaringan jalan desa",                color: "bg-blue-50",   iconColor: "text-blue-600"   },
       { icon: <Layers size={17} />,     label: "Ketinggian Rata-rata",   value: avgElev + " mdpl",                         sub: "Di atas permukaan laut",             color: "bg-violet-50", iconColor: "text-violet-600" },
-      { icon: <MapPin size={17} />,     label: "Jumlah Kecamatan",       value: String(statRows.length),                   sub: "Wilayah kecamatan aktif",            color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <Building2 size={17} />,  label: "% Lahan Sawah",          value: avgSawah + "%",                            sub: "Rata-rata dari total lahan",         color: "bg-lime-50",   iconColor: "text-lime-600"   },
+      { icon: <MapPin size={17} />,     label: viewLevel === "desa" ? "Kecamatan Induk" : "Jumlah Kecamatan", value: viewLevel === "desa" ? "Labuhan Haji" : String(statRows.length), sub: viewLevel === "desa" ? "Kecamatan induk wilayah" : "Wilayah kecamatan aktif", color: "bg-amber-50", iconColor: "text-amber-600" },
+      { icon: <Building2 size={17} />,  label: "% Lahan Sawah",          value: avgSawah + "%",                            sub: viewLevel === "desa" ? "Rata-rata lahan sawah desa" : "Rata-rata dari total lahan", color: "bg-lime-50", iconColor: "text-lime-600" },
       { icon: <Activity size={17} />,   label: "Kepadatan Penduduk",     value: fmt(avgDensity) + "/km²",             sub: "Jiwa per km persegi",                color: "bg-rose-50",   iconColor: "text-rose-500"   },
     ],
     ekonomi: [
-      { icon: <Briefcase size={17} />,  label: "Tingkat Pengangguran",   value: avgUnemp + "%",                            sub: "Rata-rata kecamatan 2024",           color: "bg-red-50",    iconColor: "text-red-500", bgImage: bg3 },
+      { icon: <Briefcase size={17} />,  label: "Tingkat Pengangguran",   value: avgUnemp + "%",                            sub: viewLevel === "desa" ? "Rata-rata desa 2024" : "Rata-rata kecamatan 2024", color: "bg-red-50", iconColor: "text-red-500", bgImage: bg3 },
       { icon: <TrendingUp size={17} />, label: "PDRB Per Kapita",        value: "Rp " + fmtK(avgPdrb * 1000),             sub: "Rata-rata per kapita / tahun",       color: "bg-green-50",  iconColor: "text-green-600", trend: 3.2 },
       { icon: <Building2 size={17} />,  label: "Jumlah Pasar",           value: String(totalMarkets),                      sub: "Pasar tradisional & modern",         color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <Layers size={17} />,     label: "Industri Kecil/RT",      value: String(totalIndustry),                     sub: "Usaha industri rumahan",             color: "bg-orange-50", iconColor: "text-orange-600" },
-      { icon: <Briefcase size={17} />,  label: "Jumlah Koperasi",        value: String(totalCoops),                        sub: "Koperasi aktif",                     color: "bg-blue-50",   iconColor: "text-blue-600"   },
+      { icon: <Layers size={17} />,     label: "Industri Kecil/RT",      value: String(totalIndustry),                     sub: "Usaha industri rumahan desa",        color: "bg-orange-50", iconColor: "text-orange-600" },
+      { icon: <Briefcase size={17} />,  label: "Jumlah Koperasi",        value: String(totalCoops),                        sub: "Koperasi aktif desa",                color: "bg-blue-50",   iconColor: "text-blue-600"   },
       { icon: <Users size={17} />,      label: "Angkatan Kerja",         value: fmtK(Math.round(totalPop * 0.55)),         sub: "Estimasi 55% dari penduduk",         color: "bg-indigo-50", iconColor: "text-indigo-600" },
       { icon: <Activity size={17} />,   label: "Sektor Pertanian",       value: "42.3%",                                   sub: "Tenaga kerja di pertanian",          color: "bg-lime-50",   iconColor: "text-lime-600"   },
-      { icon: <TrendingUp size={17} />, label: "Pertumbuhan Ekonomi",    value: "+5.2%",                                   sub: "PDRB riil 2023–2024",           color: "bg-teal-50",   iconColor: "text-teal-600",  trend: 5.2 },
+      { icon: <TrendingUp size={17} />, label: "Pertumbuhan Ekonomi",    value: "+5.2%",                                   sub: "Estimasi riil 2023–2024",            color: "bg-teal-50",   iconColor: "text-teal-600",  trend: 5.2 },
     ],
     sosial: [
-      { icon: <GraduationCap size={17} />, label: "Melek Huruf",         value: avgLiteracy + "%",                         sub: "Rata-rata kecamatan",                color: "bg-violet-50", iconColor: "text-violet-600", trend: 0.8, bgImage: bg4 },
+      { icon: <GraduationCap size={17} />, label: "Melek Huruf",         value: avgLiteracy + "%",                         sub: viewLevel === "desa" ? "Rata-rata desa" : "Rata-rata kecamatan", color: "bg-violet-50", iconColor: "text-violet-600", trend: 0.8, bgImage: bg4 },
       { icon: <GraduationCap size={17} />, label: "Rata-rata Lama Sekolah", value: avgSchool + " thn",                    sub: "Mean years of schooling",            color: "bg-blue-50",   iconColor: "text-blue-600"   },
       { icon: <Building2 size={17} />,  label: "Jumlah Sekolah",         value: String(totalSchools),                      sub: "SD + SMP + SMA/K sederajat",         color: "bg-sky-50",    iconColor: "text-sky-600",   trend: 0.3 },
-      { icon: <Heart size={17} />,      label: "Fasilitas Kesehatan",    value: String(totalHealth),                       sub: "Puskesmas + Pustu aktif",            color: "bg-rose-50",   iconColor: "text-rose-500"   },
-      { icon: <Heart size={17} />,      label: "Posyandu",               value: String(totalPostyandu),                    sub: "Pos Pelayanan Terpadu",              color: "bg-pink-50",   iconColor: "text-pink-500"   },
-      { icon: <Layers size={17} />,     label: "Tempat Ibadah",          value: String(totalWorship),                      sub: "Masjid, musala, gereja, dll.",       color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <GraduationCap size={17} />, label: "Angka Partisipasi Sek.", value: avgAps + "%",                           sub: "Rata-rata APS kecamatan",            color: "bg-teal-50",   iconColor: "text-teal-600"   },
+      { icon: <Heart size={17} />,      label: "Fasilitas Kesehatan",    value: String(totalHealth),                       sub: "Puskesmas + Pustu + Poskesdes",      color: "bg-rose-50",   iconColor: "text-rose-500"   },
+      { icon: <Heart size={17} />,      label: "Posyandu",               value: String(totalPostyandu),                    sub: "Pos Pelayanan Terpadu desa",         color: "bg-pink-50",   iconColor: "text-pink-500"   },
+      { icon: <Layers size={17} />,     label: "Tempat Ibadah",          value: String(totalWorship),                      sub: "Masjid, musala di desa",             color: "bg-amber-50",  iconColor: "text-amber-600"  },
+      { icon: <GraduationCap size={17} />, label: "Angka Partisipasi Sek.", value: avgAps + "%",                           sub: viewLevel === "desa" ? "Rata-rata APS desa" : "Rata-rata APS kecamatan", color: "bg-teal-50", iconColor: "text-teal-600" },
       { icon: <Users size={17} />,      label: "Jumlah KK",              value: fmtK(totalHH),                             sub: "Kepala keluarga terdaftar",          color: "bg-indigo-50", iconColor: "text-indigo-600" },
     ],
   };
@@ -2054,11 +2047,12 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
             setSelectedDistrictId(null);
             setSearch("");
           }}
+          viewLevel={viewLevel}
         />
       )}
-      {category === "geografis" && <GeografisAnalytics  D={D} />}
-      {category === "ekonomi"   && <EkonomiAnalytics    D={D} />}
-      {category === "sosial"    && <SosialAnalytics     D={D} />}
+      {category === "geografis" && <GeografisAnalytics  D={D} viewLevel={viewLevel} />}
+      {category === "ekonomi"   && <EkonomiAnalytics    D={D} viewLevel={viewLevel} />}
+      {category === "sosial"    && <SosialAnalytics     D={D} viewLevel={viewLevel} />}
     </div>
   );
 }
@@ -2938,6 +2932,8 @@ function DataLaporanPage() {
   );
 }
 
+
+
 // ─── APP ──────────────────────────────────────────────────────────────────────
 
 const PAGE_META: Record<
@@ -2953,8 +2949,12 @@ const PAGE_META: Record<
     title: "Peta Wilayah Interaktif",
     subtitle: "Visualisasi GIS Kecamatan — Lombok Timur, NTB",
   },
+  labuhan_haji: {
+    title: "Data Labuhan Haji",
+    subtitle: "Informasi & Rekapitulasi Wilayah Labuhan Haji",
+  },
   laporan: {
-    title: "Data Laporan Kependudukan",
+    title: "Data Kecamatan",
     subtitle: "Rekapitulasi Data Statistik Seluruh Kecamatan",
   },
   populasi: {
@@ -2997,17 +2997,107 @@ export default function App() {
 
       if (kecData && kecData.length > 0) {
         kecamatan.length = 0;
-        const mapped = kecData.map(toCamel).map((k: any) => {
-          const def = DEFAULT_KECAMATAN.find(d => d.name === k.name);
-          return { ...k, color: def?.color, gridCol: def?.gridCol, gridRow: def?.gridRow };
-        });
+        const mapped = kecData.map(toCamel).map((k: any) => ({
+          ...k,
+          color: k.color || populationColor(Number(k.population || 0)),
+          gridCol: Number(k.gridCol || 0),
+          gridRow: Number(k.gridRow || 0),
+          population: Number(k.population || 0),
+          male: Number(k.male || 0),
+          female: Number(k.female || 0),
+          area: Number(k.area || 0),
+          growth: Number(k.growth || 0),
+          literacy: Number(k.literacy || 0),
+          unemployment: Number(k.unemployment || 0),
+          households: Number(k.households || 0),
+          schoolCount: Number(k.schoolCount || 0),
+          healthFacility: Number(k.healthFacility || 0),
+          posyandu: Number(k.posyandu || 0),
+          worshipPlace: Number(k.worshipPlace || 0),
+          roadLength: Number(k.roadLength || 0),
+          elevation: Number(k.elevation || 0),
+          avgSchooling: Number(k.avgSchooling || 0),
+          industry: Number(k.industry || 0),
+          markets: Number(k.markets || 0),
+          cooperatives: Number(k.cooperatives || 0),
+          pdrb: Number(k.pdrb || 0),
+          hamlets: Number(k.hamlets || 0),
+          sawahPct: Number(k.sawahPct || 0),
+          aps: Number(k.aps || 0),
+          density: Number(k.density || 0),
+        }));
         kecamatan.push(...mapped);
       }
       
       if (desaData && desaData.length > 0) {
         desaLabuhanHaji.length = 0;
-        desaLabuhanHaji.push(...desaData.map(toCamel));
+        const mappedDesa = desaData.map(toCamel).map((d: any) => ({
+          ...d,
+          population: Number(d.population || 0),
+          male: Number(d.male || 0),
+          female: Number(d.female || 0),
+          area: Number(d.area || 0),
+          growth: Number(d.growth || 0),
+          literacy: Number(d.literacy || 0),
+          unemployment: Number(d.unemployment || 0),
+          households: Number(d.households || 0),
+          schoolCount: Number(d.schoolCount || 0),
+          healthFacility: Number(d.healthFacility || 0),
+          posyandu: Number(d.posyandu || 0),
+          worshipPlace: Number(d.worshipPlace || 0),
+          roadLength: Number(d.roadLength || 0),
+          elevation: Number(d.elevation || 0),
+          avgSchooling: Number(d.avgSchooling || 0),
+          industry: Number(d.industry || 0),
+          markets: Number(d.markets || 0),
+          cooperatives: Number(d.cooperatives || 0),
+          pdrb: Number(d.pdrb || 0),
+          hamlets: Number(d.hamlets || 0),
+          rt: Number(d.rt || 0),
+          sawahPct: Number(d.sawahPct || 0),
+          aps: Number(d.aps || 0),
+          density: Number(d.density || 0),
+          bankUmum: Number(d.bankUmum || 0),
+          bpr: Number(d.bpr || 0),
+          bpd: Number(d.bpd || 0),
+        }));
+        desaLabuhanHaji.push(...mappedDesa);
       }
+      // ─── Fetch tren_penduduk ───
+      const { data: trenPendudukData } = await supabase.from('tren_penduduk').select('*').order('id');
+      if (trenPendudukData && trenPendudukData.length > 0) {
+        populationTrend.length = 0;
+        populationTrend.push(...trenPendudukData.map((r: any) => ({ year: r.year, penduduk: Number(r.penduduk), laju: Number(r.laju) })));
+      }
+
+      // ─── Fetch kelompok_umur ───
+      const { data: ageData } = await supabase.from('kelompok_umur').select('*').order('id');
+      if (ageData && ageData.length > 0) {
+        ageGroups.length = 0;
+        ageGroups.push(...ageData.map((r: any) => ({ name: r.name, value: Number(r.value), color: r.color })));
+      }
+
+      // ─── Fetch data_bulanan ───
+      const { data: bulananData } = await supabase.from('data_bulanan').select('*').order('id');
+      if (bulananData && bulananData.length > 0) {
+        monthlyData.length = 0;
+        monthlyData.push(...bulananData.map((r: any) => ({ month: r.month, kelahiran: Number(r.kelahiran), kematian: Number(r.kematian) })));
+      }
+
+      // ─── Fetch tren_pdrb ───
+      const { data: pdrbData } = await supabase.from('tren_pdrb').select('*').order('id');
+      if (pdrbData && pdrbData.length > 0) {
+        pdrbTrend5yr.length = 0;
+        pdrbTrend5yr.push(...pdrbData.map((r: any) => ({ yr: r.yr, RataRata: Number(r.rata_rata), Selong: Number(r.selong), Masbagik: Number(r.masbagik), Suralaga: Number(r.suralaga) })));
+      }
+
+      // ─── Fetch tren_literasi ───
+      const { data: litData } = await supabase.from('tren_literasi').select('*').order('id');
+      if (litData && litData.length > 0) {
+        literacyTrend6yr.length = 0;
+        literacyTrend6yr.push(...litData.map((r: any) => ({ yr: r.yr, rate: Number(r.rate) })));
+      }
+
       setDataLoaded(true);
     }
     loadData();
@@ -3035,6 +3125,7 @@ export default function App() {
             <DashboardPage onDistrict={handleDistrict} />
           )}
           {page === "maps" && <MapsPage />}
+          {page === "labuhan_haji" && <Labuhan />}
           {page === "laporan" && <DataLaporanPage />}
           {page === "populasi" && <Populasi />}
           {page === "geographic" && <Geographic />}
