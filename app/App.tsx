@@ -35,6 +35,8 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  Treemap,
+  ComposedChart,
 } from "recharts";
 import {
   LayoutDashboard,
@@ -137,6 +139,9 @@ export type DesaRow = {
   aps: number;
   bpd: number;
   bpr: number;
+  rt?: number;
+  bankUmum?: number;
+  kospin?: number;
 };
 const DEFAULT_DESA: DesaRow[] = [
   { id: 101, name: "Labuhan Haji", lat: -8.6605, lng: 116.5806, population: 11824, male: 5860, female: 5964, area: 4.86, density: 2433, populationPercentage: 16.99, sexRatio: 98, literacy: 95.2, unemployment: 4.1, households: 3120, schoolCount: 12, healthFacility: 3, posyandu: 8, worshipPlace: 15, roadLength: 18.5, elevation: 12, avgSchooling: 9.8, industry: 24, markets: 2, cooperatives: 5, pdrb: 14500, hamlets: 10, distanceToCapital: 7, sawahPct: 35, aps: 92, growth: 1.5, bpd: 1, bpr: 1 },
@@ -195,8 +200,9 @@ function getTopDistricts() {
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 
-export function fmt(n: number) {
-  return n.toLocaleString("id-ID");
+export function fmt(n: number | undefined | null) {
+  if (n === undefined || n === null || Number.isNaN(Number(n))) return "0";
+  return Number(n).toLocaleString("id-ID");
 }
 
 export function fmtK(n: number) {
@@ -918,6 +924,7 @@ function DonutRing({ pct, label, sublabel, color, horizontal }: { pct: number; l
             cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth={10}
             strokeDasharray={dash + " " + circ} strokeLinecap="round"
             transform={"rotate(-90 " + cx + " " + cy + ")"}
+            className="transition-all duration-1000 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
@@ -1140,24 +1147,25 @@ function PopulationAnalytics({
 }) {
   const activeRows = selectedDistrict ? [selectedDistrict] : D;
   const n = activeRows.length || 1;
-  const totalPop    = activeRows.reduce((s, k) => s + (Number(k.population) || 0), 0);
-  const totalMale   = activeRows.reduce((s, k) => s + (Number(k.male) || 0), 0);
-  const totalFemale = activeRows.reduce((s, k) => s + (Number(k.female) || 0), 0);
-  const totalArea   = activeRows.reduce((s, k) => s + (Number(k.area) || 0), 0);
-  const totalVillages = viewLevel === "desa" ? activeRows.length : activeRows.reduce((s, k) => s + (Number(k.villages) || 0), 0);
-  const totalHamlets  = activeRows.reduce((s, k) => s + (Number(k.hamlets) || 0), 0);
-  const totalRoad     = activeRows.reduce((s, k) => s + (Number(k.roadLength) || 0), 0);
+  const totalPop      = activeRows.reduce((s, k) => s + (Number(k.population) || 0), 0);
+  const totalMale     = activeRows.reduce((s, k) => s + (Number(k.male) || 0), 0);
+  const totalFemale   = activeRows.reduce((s, k) => s + (Number(k.female) || 0), 0);
+  const totalArea     = activeRows.reduce((s, k) => s + (Number(k.area) || 0), 0);
   const totalSchools  = activeRows.reduce((s, k) => s + (Number(k.schoolCount) || 0), 0);
   const totalHealth   = activeRows.reduce((s, k) => s + (Number(k.healthFacility) || 0), 0);
   const avgLiteracy   = (activeRows.reduce((s, k) => s + (Number(k.literacy) || 0), 0) / n).toFixed(1);
   const avgPdrb       = Math.round(activeRows.reduce((s, k) => s + (Number(k.pdrb) || 0), 0) / n);
-  const popPerSchool  = totalSchools > 0 ? Math.round(totalPop / totalSchools) : 0;
-  const popPerHealth  = totalHealth > 0 ? Math.round(totalPop / totalHealth) : 0;
-  const schoolHealthMix = totalSchools + totalHealth > 0 ? Math.round((totalSchools / (totalSchools + totalHealth)) * 100) : 0;
+  const totalHH       = activeRows.reduce((s, k) => s + (Number(k.households) || 0), 0);
+  const avgHouseholdSize = totalHH > 0 ? (totalPop / totalHH).toFixed(1) : "0";
+  const avgDensity    = totalArea > 0 ? Math.round(totalPop / totalArea) : 0;
+  const sortedByDensity = [...activeRows].sort((a, b) => (b.density || 0) - (a.density || 0));
+  const mostDenseDesa = sortedByDensity[0];
+  const leastDenseDesa = sortedByDensity[sortedByDensity.length - 1];
 
-  const pctProduktif = 66;
-  const pctPerempuan = totalPop > 0 ? Math.round((totalFemale / totalPop) * 100) : 51;
-  const pctGrowthPos = Math.round((activeRows.filter((k) => (k.growth || 0) >= 1.5).length / n) * 100);
+  const pctLakiLaki   = totalPop > 0 ? Math.round((totalMale / totalPop) * 100) : 49;
+  const pctPerempuan  = totalPop > 0 ? Math.round((totalFemale / totalPop) * 100) : 51;
+  const sexRatioVal   = totalFemale > 0 ? Math.round((totalMale / totalFemale) * 100) : 100;
+  const pctGrowthPos  = Math.round((activeRows.filter((k) => (k.growth || 0) >= 1.5).length / n) * 100);
 
   const trendScaleFactor = selectedDistrict
     ? selectedDistrict.population / 1293040
@@ -1222,6 +1230,8 @@ function PopulationAnalytics({
     </div>
   );
 
+
+
   return (
     <div className="space-y-5">
       {selectedDistrict && !hideMapAndFocus && (
@@ -1247,19 +1257,28 @@ function PopulationAnalytics({
         <div className="space-y-5">
           <ThreeDonutCard
             title="Komposisi Kependudukan"
-            sub="Tiga indikator demografis utama"
+            sub={viewLevel === "desa" ? "Indikator demografis 12 desa Labuhan Haji" : "Tiga indikator demografis utama"}
             isSidebar={hideMapAndFocus}
-            donuts={[
-              { pct: pctProduktif, label: "Usia Produktif", sublabel: "15–64 tahun dari total", color: "#3b82f6" },
-              { pct: pctPerempuan, label: "Perempuan", sublabel: "% dari total penduduk", color: "#ec4899" },
-              { pct: pctGrowthPos, label: viewLevel === "desa" ? "Desa Tumbuh" : "Laju Positif", sublabel: viewLevel === "desa" ? "Desa tumbuh ≥ 1.5%/thn" : "Kec. tumbuh ≥ 1.5%/thn", color: "#10b981" },
-            ]}
+            donuts={
+              viewLevel === "desa"
+                ? [
+                    { pct: pctLakiLaki, label: "Laki-laki", sublabel: `${pctLakiLaki}% dari total`, color: "#0ea5e9" },
+                    { pct: pctPerempuan, label: "Perempuan", sublabel: `${pctPerempuan}% dari total`, color: "#ec4899" },
+                    { pct: Math.min(100, sexRatioVal), label: "Rasio Jenis Kelamin", sublabel: `${sexRatioVal} Laki per 100 Pr`, color: "#8b5cf6" },
+                  ]
+                : [
+                    { pct: pctPerempuan,  label: "Perempuan",    sublabel: "% dari total penduduk",          color: "#ec4899" },
+                    { pct: pctGrowthPos,  label: "Laju Positif", sublabel: "Kec. tumbuh ≥ 1.5%/thn",        color: "#10b981" },
+                    { pct: Math.round((activeRows.filter((k) => (k.literacy || 0) >= 90).length / n) * 100),
+                      label: "Melek Huruf Tinggi", sublabel: "Kec. dgn literasi ≥ 90%", color: "#8b5cf6" },
+                  ]
+            }
           />
 
           <div className="bg-card border border-border rounded-xl p-5">
-            <p className="text-xs font-semibold text-foreground">Statistik Wilayah</p>
+            <p className="text-xs font-semibold text-foreground">Demografi & Rumah Tangga</p>
             <p className="text-[10px] text-muted-foreground mt-0.5 mb-4">
-              {selectedDistrict ? `Ringkasan Kecamatan ${selectedDistrict.name}` : (viewLevel === "desa" ? "Ringkasan desa Labuhan Haji" : "Ringkasan seluruh kecamatan")}
+              {selectedDistrict ? `Ringkasan demografi ${selectedDistrict.name}` : (viewLevel === "desa" ? "Ringkasan demografi 12 desa Labuhan Haji" : "Ringkasan demografi seluruh kecamatan")}
             </p>
             <div className="space-y-4">
               {!hideMapAndFocus && (
@@ -1273,24 +1292,25 @@ function PopulationAnalytics({
                 >
                   <div className="flex items-end justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold text-slate-700">Luas Wilayah</p>
+                      <p className="text-[10px] font-semibold text-slate-700">Total Kepala Keluarga (KK)</p>
                       <p className="mt-1 text-2xl font-medium leading-none text-slate-900">
-                        {totalArea.toFixed(selectedDistrict ? 1 : 0)}<span className="text-sm text-slate-700 ml-0.5">km²</span>
+                        {fmt(totalHH)}<span className="text-sm text-slate-700 ml-1">KK</span>
                       </p>
+                      <p className="text-[10px] text-slate-600 mt-1">Rata-rata {avgHouseholdSize} jiwa / KK</p>
                     </div>
                     <div className="flex h-12 items-end gap-1">
-                      <span className="w-3.5 rounded-t bg-blue-300 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalVillages / (selectedDistrict ? 18 : (viewLevel === "desa" ? 12 : 260)) * 100))}%` }} />
-                      <span className="w-3.5 rounded-t bg-blue-500 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalHamlets / (selectedDistrict ? 60 : (viewLevel === "desa" ? 129 : 900)) * 100))}%` }} />
-                      <span className="w-3.5 rounded-t bg-blue-700 border-1 border-white" style={{ height: `${Math.max(18, Math.min(100, totalRoad / (selectedDistrict ? 100 : (viewLevel === "desa" ? 80 : 1200)) * 100))}%` }} />
+                      <span className="w-3.5 rounded-t bg-blue-300 border-1 border-white" style={{ height: `${Math.min(100, Math.max(20, (totalHH / (selectedDistrict ? 3000 : 35000)) * 100))}%` }} />
+                      <span className="w-3.5 rounded-t bg-blue-500 border-1 border-white" style={{ height: `${Math.min(100, Math.max(20, (totalMale / (totalPop || 1)) * 100))}%` }} />
+                      <span className="w-3.5 rounded-t bg-blue-700 border-1 border-white" style={{ height: `${Math.min(100, Math.max(20, (totalFemale / (totalPop || 1)) * 100))}%` }} />
                     </div>
                   </div>
                 </div>
               )}
 
               {[
-                { label: viewLevel === "desa" ? "Jumlah Desa" : "Desa/Kel.", value: fmt(totalVillages), note: "unit administrasi", pct: Math.min(100, totalVillages / (selectedDistrict ? 18 : (viewLevel === "desa" ? 12 : 260)) * 100), color: "#f59e0b" },
-                { label: "Dusun", value: fmt(totalHamlets), note: "sebaran permukiman", pct: Math.min(100, totalHamlets / (selectedDistrict ? 60 : (viewLevel === "desa" ? 129 : 900)) * 100), color: "#14b8a6" },
-                { label: "Panjang Jalan", value: `${fmt(totalRoad)} km`, note: "akses wilayah", pct: Math.min(100, totalRoad / (selectedDistrict ? 100 : (viewLevel === "desa" ? 80 : 1200)) * 100), color: "#0ea5e9" },
+                { label: "Kepadatan Penduduk", value: `${fmt(avgDensity)} /km²`, note: "jiwa per km persegi", pct: Math.min(100, (avgDensity / 2500) * 100), color: "#3b82f6" },
+                { label: "Rata-rata Ukuran KK", value: `${avgHouseholdSize} jiwa`, note: "anggota keluarga / KK", pct: Math.min(100, (Number(avgHouseholdSize) / 5) * 100), color: "#10b981" },
+                { label: "Rasio Jenis Kelamin", value: `${sexRatioVal} : 100`, note: "laki-laki per 100 perempuan", pct: Math.min(100, sexRatioVal), color: "#8b5cf6" },
               ].map((item) => (
                 <div key={item.label}>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
@@ -1307,116 +1327,32 @@ function PopulationAnalytics({
               ))}
 
               <div className="rounded-lg border border-border bg-secondary/40 p-3">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 mb-2">
                   <div>
-                    <p className="text-[10px] font-semibold text-foreground">Sorotan Cepat</p>
-                    <p className="text-[10px] text-muted-foreground">Rasio layanan pada wilayah aktif</p>
+                    <p className="text-[10px] font-semibold text-foreground">Sorotan Kependudukan</p>
+                    <p className="text-[10px] text-muted-foreground">Kepadatan tertinggi & terendah</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] font-normal text-foreground">{selectedDistrict ? selectedDistrict.name : "Semua kecamatan"}</p>
-                    <p className="text-[10px] text-muted-foreground">{n} wilayah terpilih</p>
+                    <p className="text-[11px] font-normal text-foreground">{selectedDistrict ? selectedDistrict.name : (viewLevel === "desa" ? "Labuhan Haji" : "Kecamatan")}</p>
+                    <p className="text-[10px] text-muted-foreground">{n} wilayah</p>
                   </div>
                 </div>
-                {hideMapAndFocus ? (
-                  <div className="mt-3 flex flex-col gap-1.5">
-                    <div className="flex justify-between items-center rounded-md bg-card px-2.5 py-2">
-                      <p className="text-[10px] text-muted-foreground">Penduduk / sekolah</p>
-                      <p className="text-xs font-medium text-foreground">{fmt(popPerSchool)}</p>
-                    </div>
-                    <div className="flex justify-between items-center rounded-md bg-card px-2.5 py-2">
-                      <p className="text-[10px] text-muted-foreground">Penduduk / faskes</p>
-                      <p className="text-xs font-medium text-foreground">{fmt(popPerHealth)}</p>
-                    </div>
-                    <div className="flex justify-between items-center rounded-md bg-card px-2.5 py-2">
-                      <p className="text-[10px] text-muted-foreground">Komposisi sekolah</p>
-                      <p className="text-xs font-medium text-foreground">{schoolHealthMix}%</p>
-                    </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-md bg-card px-2.5 py-2">
+                    <p className="text-[9px] text-muted-foreground">Terpadat</p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-foreground truncate">{mostDenseDesa?.name ?? "-"}</p>
+                    <p className="text-[9px] font-medium">{fmt(mostDenseDesa?.density)}/km²</p>
                   </div>
-                ) : (
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className="rounded-md bg-card px-2.5 py-2">
-                      <p className="text-[9px] text-muted-foreground">Penduduk / sekolah</p>
-                      <p className="mt-1 text-xs font-normal text-foreground">{fmt(popPerSchool)}</p>
-                    </div>
-                    <div className="rounded-md bg-card px-2.5 py-2">
-                      <p className="text-[9px] text-muted-foreground">Penduduk / faskes</p>
-                      <p className="mt-1 text-xs font-normal text-foreground">{fmt(popPerHealth)}</p>
-                    </div>
-                    <div className="rounded-md bg-card px-2.5 py-2">
-                      <p className="text-[9px] text-muted-foreground">Komposisi sekolah</p>
-                      <p className="mt-1 text-xs font-normal text-foreground">{schoolHealthMix}%</p>
-                    </div>
+                  <div className="rounded-md bg-card px-2.5 py-2">
+                    <p className="text-[9px] text-muted-foreground">Paling Renggang</p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-foreground truncate">{leastDenseDesa?.name ?? "-"}</p>
+                    <p className="text-[9px] font-medium">{fmt(leastDenseDesa?.density)}/km²</p>
                   </div>
-                )}
-              </div>
-            </div>
-            <div className="hidden">
-              <div className="absolute inset-x-0 top-2 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-              <div className="absolute left-1/2 top-[98px] h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/25 flex flex-col items-center justify-center">
-                <span className="text-[21px] font-bold leading-none">{totalArea.toFixed(selectedDistrict ? 1 : 0)}</span>
-                <span className="text-[10px] font-semibold mt-1">km2 wilayah</span>
-              </div>
-              <div className="absolute left-0 top-9 h-[86px] w-[86px] rounded-full bg-amber-400 text-amber-950 shadow-sm flex flex-col items-center justify-center">
-                <span className="text-lg font-bold leading-none">{fmt(totalVillages)}</span>
-                <span className="text-[10px] font-semibold mt-1">desa/kel.</span>
-              </div>
-              <div className="absolute right-2 top-8 h-[78px] w-[78px] rounded-full bg-teal-500 text-white shadow-sm flex flex-col items-center justify-center">
-                <span className="text-lg font-bold leading-none">{fmt(totalHamlets)}</span>
-                <span className="text-[10px] font-semibold mt-1">dusun</span>
-              </div>
-              <div className="absolute bottom-9 left-8 h-[74px] w-[74px] rounded-full bg-sky-500 text-white shadow-sm flex flex-col items-center justify-center">
-                <span className="text-base font-bold leading-none">{fmt(totalRoad)}</span>
-                <span className="text-[10px] font-semibold mt-1">km jalan</span>
-              </div>
-              <div className="absolute bottom-7 right-0 w-[132px]">
-                <div className="flex items-end gap-1.5 h-16">
-                  <span className="w-5 rounded-t bg-amber-400" style={{ height: `${Math.max(20, Math.min(100, totalVillages / (selectedDistrict ? 18 : 260) * 100))}%` }} />
-                  <span className="w-5 rounded-t bg-teal-500" style={{ height: `${Math.max(20, Math.min(100, totalHamlets / (selectedDistrict ? 60 : 900) * 100))}%` }} />
-                  <span className="w-5 rounded-t bg-sky-500" style={{ height: `${Math.max(20, Math.min(100, totalRoad / (selectedDistrict ? 100 : 1200) * 100))}%` }} />
                 </div>
-                <p className="mt-2 text-[10px] leading-tight text-muted-foreground">Rasio desa, dusun, dan jalan pada wilayah aktif</p>
               </div>
-            </div>
-            <div className="hidden">
-              <MetricRing
-                value={totalArea}
-                max={100}
-                display={totalArea.toFixed(selectedDistrict ? 2 : 0)}
-                unit="km²"
-                label="Luas Wilayah"
-                sublabel="Luas area yang aktif"
-                color="#3b82f6"
-              />
-              <MetricRing
-                value={totalVillages}
-                max={20}
-                display={fmt(totalVillages)}
-                unit="desa"
-                label="Desa/Kel."
-                sublabel="Unit administrasi aktif"
-                color="#14b8a6"
-              />
-              <MetricRing
-                value={totalHamlets}
-                max={60}
-                display={fmt(totalHamlets)}
-                unit="dusun"
-                label="Dusun"
-                sublabel="Sebaran permukiman"
-                color="#0ea5e9"
-              />
-              <MetricRing
-                value={totalRoad}
-                max={100}
-                display={fmt(totalRoad)}
-                unit="km"
-                label="Panjang Jalan"
-                sublabel="Jaringan jalan wilayah"
-                color="#8b5cf6"
-              />
             </div>
           </div>
-          {!hideMapAndFocus && indikatorLayananBlock}
+          {!hideMapAndFocus && viewLevel !== "desa" && indikatorLayananBlock}
         </div>
         <div className="xl:col-span-2 space-y-5">
         {!hideMapAndFocus && (
@@ -1433,49 +1369,98 @@ function PopulationAnalytics({
           />
         )}
 
-        <div className="bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground">{viewLevel === "desa" ? "Perbandingan 5 Desa Terpadat 2020–2024" : "Perbandingan 5 Kecamatan Terpadat 2020–2024"}</p>
-          <p className="text-[10px] text-muted-foreground mb-2">{viewLevel === "desa" ? "Tren populasi multi-desa Labuhan Haji" : "Tren populasi multi-kecamatan"}</p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3">
-            {top5.map((k, i) => (
-              <div key={k.id} className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ background: LINE_COLORS[i] }} />
-                <span className="text-[10px] text-muted-foreground">{k.name}</span>
-              </div>
-            ))}
-          </div>
-          <ResponsiveContainer width="100%" height={185}>
-            <LineChart data={trendData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
-              <Tooltip formatter={(v, name) => [fmt(Number(v)), String(name)]} />
+        {/* Chart Tren & Kelahiran: hanya tampil di mode kecamatan */}
+        {viewLevel !== "desa" && (
+          <div className="bg-card border border-border rounded-xl p-4">
+            <p className="text-xs font-semibold text-foreground">Perbandingan 5 Kecamatan Terpadat 2020–2024</p>
+            <p className="text-[10px] text-muted-foreground mb-2">Tren populasi multi-kecamatan</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3">
               {top5.map((k, i) => (
-                <Line key={k.id} type="monotone" dataKey={k.name} stroke={LINE_COLORS[i]} strokeWidth={2} dot={false} />
+                <div key={k.id} className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ background: LINE_COLORS[i] }} />
+                  <span className="text-[10px] text-muted-foreground">{k.name}</span>
+                </div>
               ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-4 min-h-[312px]">
-          <p className="text-xs font-semibold text-foreground">Kelahiran vs Kematian 2024</p>
-          <p className="text-[10px] text-muted-foreground mb-2">{viewLevel === "desa" ? "Vital statistik bulanan desa Labuhan Haji" : "Vital statistik bulanan kabupaten"}</p>
-          <div className="flex gap-4 mb-3">
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Kelahiran</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-rose-500 inline-block" /> Kematian</div>
+            </div>
+            <ResponsiveContainer width="100%" height={185}>
+              <LineChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
+                <Tooltip formatter={(v, name) => [fmt(Number(v)), String(name)]} />
+                {top5.map((k, i) => (
+                  <Line key={k.id} type="monotone" dataKey={k.name} stroke={LINE_COLORS[i]} strokeWidth={2} dot={false} />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={scaledVital}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="month" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-              <Tooltip content={<ChartTooltip />} />
-              <Bar dataKey="kelahiran" name="Kelahiran" fill="#10b981" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="kematian"  name="Kematian"  fill="#f43f5e" radius={[3, 3, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        {hideMapAndFocus && indikatorLayananBlock}
+        )}
+
+        {viewLevel !== "desa" && (
+          <div className="bg-card border border-border rounded-xl p-4 min-h-[340px]">
+            <p className="text-xs font-semibold text-foreground">Kelahiran vs Kematian 2024</p>
+            <p className="text-[10px] text-muted-foreground mb-2">Vital statistik bulanan kabupaten</p>
+            <div className="flex gap-4 mb-3">
+              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Kelahiran</div>
+              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-rose-500 inline-block" /> Kematian</div>
+            </div>
+            <ResponsiveContainer width="100%" height={230}>
+              <BarChart data={scaledVital}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                <XAxis dataKey="month" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
+                <Tooltip content={<ChartTooltip />} />
+                <Bar dataKey="kelahiran" name="Kelahiran" fill="#10b981" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="kematian"  name="Kematian"  fill="#f43f5e" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+
+        {/* Mode Desa: Lollipop Chart Perbandingan Penduduk per Desa */}
+        {viewLevel === "desa" && (
+          <div className="bg-card border border-border rounded-xl p-5">
+            <p className="text-xs font-semibold text-foreground mb-1">Perbandingan Penduduk per Desa</p>
+            <p className="text-[10px] text-muted-foreground mb-3">Distribusi populasi 12 desa Kecamatan Labuhan Haji</p>
+            <ResponsiveContainer width="100%" height={270}>
+              <BarChart
+                layout="vertical"
+                data={[...D].sort((a, b) => b.population - a.population)}
+                margin={{ top: 5, right: 35, left: 10, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 9, fill: "#555" }} axisLine={false} tickLine={false} width={95} />
+                <Tooltip formatter={(v: number) => [fmt(v) + " jiwa", "Penduduk"]} />
+                <Bar
+                  dataKey="population"
+                  name="Penduduk"
+                  fill="#0ea5e9"
+                  shape={(props: any) => {
+                    const { x, y, width, height, fill } = props;
+                    const circleX = x + width;
+                    const circleY = y + height / 2;
+                    return (
+                      <g>
+                        {/* Garis batang tipis (Lollipop stick) */}
+                        <line x1={x} y1={circleY} x2={circleX} y2={circleY} stroke={fill} strokeWidth={2} strokeLinecap="round" opacity={0.8} />
+                        {/* Lingkaran (Lollipop head) */}
+                        <circle cx={circleX} cy={circleY} r={6} fill={fill} stroke="#ffffff" strokeWidth={2} />
+                      </g>
+                    );
+                  }}
+                >
+                  {[...D].sort((a, b) => b.population - a.population).map((_, i) => {
+                    const barColors = ["#3b82f6","#0ea5e9","#10b981","#14b8a6","#8b5cf6","#f59e0b","#f43f5e","#ec4899","#6366f1","#84cc16","#f97316","#06b6d4"];
+                    return <Cell key={i} fill={barColors[i % barColors.length]} />;
+                  })}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+
+        {hideMapAndFocus && viewLevel !== "desa" && indikatorLayananBlock}
       </div>
       </div>
 
@@ -1522,9 +1507,14 @@ function GeografisAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLeve
   ];
 
   const geoColsDesa: ColDef[] = [
-    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
-    { key: "area", label: "Luas Total (sq.km)", render: (k) => (k.area || 0).toFixed(2) },
-    { key: "areaPercentage", label: "Persentase Luas (%)", render: (k) => ((k.areaPercentage ?? (totalArea ? (k.area / totalArea * 100) : 0)) || 0).toFixed(2) + "%" },
+    { key: "name",              label: "Desa/Kelurahan",    render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "area",              label: "Luas (km²)",        render: (k) => (k.area || 0).toFixed(2) },
+    { key: "areaPercentage",    label: "% Luas",            render: (k) => ((k.areaPercentage ?? (totalArea ? (k.area / totalArea * 100) : 0)) || 0).toFixed(2) + "%" },
+    { key: "hamlets",           label: "Dusun",             render: (k) => String(k.hamlets || 0) },
+    { key: "roadLength",        label: "Jalan (km)",        render: (k) => (k.roadLength || 0).toFixed(1) },
+    { key: "elevation",         label: "Elevasi (m)",       render: (k) => String(k.elevation || 0) },
+    { key: "sawahPct",          label: "Sawah (%)",         render: (k) => (k.sawahPct || 0).toFixed(0) + "%" },
+    { key: "distanceToCapital", label: "Jarak Kab (km)",    render: (k) => (k.distanceToCapital || 0).toFixed(1) },
   ];
 
   const geoCols = viewLevel === "desa" ? geoColsDesa : geoColsKec;
@@ -1609,6 +1599,59 @@ function GeografisAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLeve
   );
 }
 
+function CustomTreemapCell(props: any) {
+  const { x, y, width, height, index, depth, name, pdrb } = props;
+  const orangePalette = [
+    "#9a3412", "#c2410c", "#ea580c", "#d97706", "#b45309",
+    "#f97316", "#f59e0b", "#fb923c", "#fbbf24", "#fdba74", "#fcd34d", "#fed7aa"
+  ];
+  const bg = orangePalette[(index || 0) % orangePalette.length];
+
+  if (depth === 0 || !width || !height || width < 20 || height < 15) return null;
+
+  return (
+    <g>
+      <rect
+        x={x + 1}
+        y={y + 1}
+        width={width - 2}
+        height={height - 2}
+        rx={0}
+        ry={0}
+        style={{
+          fill: bg,
+          stroke: "#ffffff",
+          strokeWidth: 1.5,
+        }}
+      />
+      {width > 35 && height > 24 && (
+        <text
+          x={x + 6}
+          y={height > 36 ? y + height - 16 : y + height - 6}
+          textAnchor="start"
+          fill="#ffffff"
+          fontSize={9}
+          fontWeight="400"
+        >
+          {name}
+        </text>
+      )}
+      {width > 35 && height > 36 && (
+        <text
+          x={x + 6}
+          y={y + height - 5}
+          textAnchor="start"
+          fill="rgba(255,255,255,0.9)"
+          fontSize={8}
+          fontWeight="400"
+        >
+          {`Rp ${fmt(pdrb)} rb`}
+        </text>
+      )}
+    </g>
+  );
+}
+
 // ─── EKONOMI ANALYTICS ────────────────────────────────────────────────────────
 
 function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?: "kecamatan" | "desa" }) {
@@ -1635,9 +1678,13 @@ function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?
   ];
 
   const ekoColsDesa: ColDef[] = [
-    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
-    { key: "bankUmum", label: "Bank Umum Pemerintah", render: (k) => String(k.bankUmum ?? 0) },
-    { key: "bpr", label: "BPR", render: (k) => String(k.bpr ?? 0) },
+    { key: "name",         label: "Desa/Kelurahan",    render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "unemployment", label: "Pengangguran (%)",  render: (k) => <span className={(k.unemployment || 0) > 5 ? "text-red-500 font-semibold" : ""}>{(k.unemployment || 0).toFixed(1)}%</span> },
+    { key: "markets",      label: "Pasar",             render: (k) => String(k.markets || 0) },
+    { key: "industry",     label: "Industri RT",       render: (k) => String(k.industry || 0) },
+    { key: "cooperatives", label: "Koperasi",          render: (k) => String(k.cooperatives || 0) },
+    { key: "bankUmum",     label: "Bank Pemerintah",   render: (k) => String(k.bankUmum ?? 0) },
+    { key: "bpr",          label: "BPR",               render: (k) => String(k.bpr ?? 0) },
   ];
 
   const ekoCols = viewLevel === "desa" ? ekoColsDesa : ekoColsKec;
@@ -1645,32 +1692,93 @@ function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <ThreeDonutCard
-          title={viewLevel === "desa" ? "Struktur Ekonomi Desa" : "Struktur Ekonomi Kabupaten"}
-          sub="Komposisi sektor dan tenaga kerja"
-          donuts={[
-            { pct: 42, label: "Sektor Primer",     sublabel: "Pertanian & perikanan",   color: "#f59e0b" },
-            { pct: 65, label: "Partisipasi Kerja", sublabel: "Angkatan kerja aktif",    color: "#10b981" },
-            { pct: 58, label: "Kontribusi UMKM",   sublabel: "Terhadap PDRB lokal",     color: "#8b5cf6" },
-          ]}
-        />
-        <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground">Tren PDRB Per Kapita 2019–2024</p>
-          <p className="text-[10px] text-muted-foreground mb-3">{viewLevel === "desa" ? "Ribu rupiah — Desa Labuhan Haji vs rata-rata" : "Ribu rupiah — Selong, Masbagik, Suralaga vs rata-rata kabupaten"}</p>
-          <ResponsiveContainer width="100%" height={195}>
-            <LineChart data={pdrbTrend5yr}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
-              <Tooltip formatter={(v, name) => ["Rp " + fmt(Number(v)) + " rb", String(name)]} />
-              <Legend wrapperStyle={{ fontSize: 10 }} iconSize={10} />
-              <Line type="monotone" dataKey="RataRata" name={viewLevel === "desa" ? "Rata-rata Desa" : "Rata-rata Kab"} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
-              <Line type="monotone" dataKey="Selong"   name="Selong"       stroke="#f59e0b" strokeWidth={2}   dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="Masbagik" name="Masbagik"     stroke="#10b981" strokeWidth={2}   dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="Suralaga" name="Suralaga"     stroke="#8b5cf6" strokeWidth={2}   dot={{ r: 3 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        {viewLevel !== "desa" ? (
+          <ThreeDonutCard
+            title="Struktur Ekonomi Kabupaten"
+            sub="Komposisi sektor dan tenaga kerja"
+            donuts={[
+              { pct: 42, label: "Sektor Primer",     sublabel: "Pertanian & perikanan",   color: "#f59e0b" },
+              { pct: 65, label: "Partisipasi Kerja", sublabel: "Angkatan kerja aktif",    color: "#10b981" },
+              { pct: 58, label: "Kontribusi UMKM",   sublabel: "Terhadap PDRB lokal",     color: "#8b5cf6" },
+            ]}
+          />
+        ) : (
+          <ThreeDonutCard
+            title="Indikator Ekonomi Desa"
+            sub="Distribusi pasar, industri & koperasi"
+            donuts={[
+              { pct: Math.round((D.filter((k) => (k.markets || 0) > 0).length / Math.max(D.length, 1)) * 100), label: "Desa Ada Pasar",     sublabel: "Desa dengan pasar aktif",      color: "#f59e0b" },
+              { pct: Math.round((D.filter((k) => (k.cooperatives || 0) > 0).length / Math.max(D.length, 1)) * 100), label: "Ada Koperasi",  sublabel: "Desa dengan koperasi aktif",   color: "#10b981" },
+              { pct: Math.min(100, Math.round(D.reduce((s, k) => s + (k.industry || 0), 0) / Math.max(D.length, 1))), label: "Avg Industri", sublabel: "Rata-rata industri RT/desa",   color: "#8b5cf6" },
+            ]}
+          />
+        )}
+        {viewLevel !== "desa" ? (
+          <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
+            <p className="text-xs font-semibold text-foreground">Tren PDRB Per Kapita 2019–2024</p>
+            <p className="text-[10px] text-muted-foreground mb-3">Ribu rupiah — Selong, Masbagik, Suralaga vs rata-rata kabupaten</p>
+            <ResponsiveContainer width="100%" height={195}>
+              <LineChart data={pdrbTrend5yr}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
+                <Tooltip formatter={(v, name) => ["Rp " + fmt(Number(v)) + " rb", String(name)]} />
+                <Legend wrapperStyle={{ fontSize: 10 }} iconSize={10} />
+                <Line type="monotone" dataKey="RataRata" name="Rata-rata Kab" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+                <Line type="monotone" dataKey="Selong"   name="Selong"       stroke="#f59e0b" strokeWidth={2}   dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Masbagik" name="Masbagik"     stroke="#10b981" strokeWidth={2}   dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Suralaga" name="Suralaga"     stroke="#8b5cf6" strokeWidth={2}   dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
+            <p className="text-xs font-semibold text-foreground">Sebaran PDRB Estimasi Per Desa</p>
+            <p className="text-[10px] text-muted-foreground mb-3">Estimasi PDRB per kapita (ribu rupiah) 12 desa Kec. Labuhan Haji</p>
+            <ResponsiveContainer width="100%" height={195}>
+              <AreaChart
+                data={[...D].sort((a, b) => (b.pdrb || 0) - (a.pdrb || 0)).map((k) => ({
+                  name: k.name,
+                  pdrb: k.pdrb || 0,
+                }))}
+                margin={{ top: 10, right: 15, left: 5, bottom: 25 }}
+              >
+                <defs>
+                  <linearGradient id="pdrbAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f97316" stopOpacity={0.7} />
+                    <stop offset="95%" stopColor="#ea580c" stopOpacity={0.05} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 8, fill: "#666" }}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis tick={{ fontSize: 8.5, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} domain={['auto', 'auto']} />
+                <Tooltip formatter={(v: number) => ["Rp " + fmt(v) + " rb", "Estimasi PDRB/Kapita"]} />
+                <Area
+                  type="monotone"
+                  dataKey="pdrb"
+                  name="PDRB Per Kapita"
+                  stroke="#ea580c"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#pdrbAreaGradient)"
+                  dot={{ r: 3, fill: "#ea580c", stroke: "#ffffff", strokeWidth: 1.5 }}
+                  activeDot={{ r: 5, fill: "#c2410c" }}
+                  isAnimationActive={true}
+                  animationDuration={1000}
+                  animationEasing="ease-in-out"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -1698,7 +1806,7 @@ function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-amber-400 inline-block" /> Pasar ×5</div>
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-violet-500 inline-block" /> Industri ÷10</div>
           </div>
-          <ResponsiveContainer width="100%" height={195}>
+          <ResponsiveContainer width="100%" height={200}>
             <BarChart data={mixedEko}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
               <XAxis dataKey="name" tick={{ fontSize: 7.5, fill: "#888" }} axisLine={false} tickLine={false} />
@@ -1751,9 +1859,14 @@ function SosialAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?:
   ];
 
   const sosialColsDesa: ColDef[] = [
-    { key: "name", label: "Desa/Kelurahan", render: (k) => <span className="font-semibold">{k.name}</span> },
-    { key: "hamlets", label: "Dusun", render: (k) => String(k.hamlets ?? 0) },
-    { key: "rt", label: "Rukun Tetangga (RT)", render: (k) => String(k.rt ?? 0) },
+    { key: "name",           label: "Desa/Kelurahan",     render: (k) => <span className="font-semibold">{k.name}</span> },
+    { key: "literacy",       label: "Melek Huruf (%)",    render: (k) => <span className={(k.literacy || 0) >= 90 ? "text-violet-600 font-semibold" : ""}>{(k.literacy || 0).toFixed(1)}%</span> },
+    { key: "avgSchooling",   label: "Lama Sekolah (thn)", render: (k) => (k.avgSchooling || 0).toFixed(1) },
+    { key: "schoolCount",    label: "Sekolah",            render: (k) => String(k.schoolCount || 0) },
+    { key: "healthFacility", label: "Faskes",             render: (k) => String(k.healthFacility || 0) },
+    { key: "posyandu",       label: "Posyandu",           render: (k) => String(k.posyandu || 0) },
+    { key: "worshipPlace",   label: "Tempat Ibadah",      render: (k) => String(k.worshipPlace || 0) },
+    { key: "hamlets",        label: "Dusun",              render: (k) => String(k.hamlets || 0) },
   ];
 
   const sosialCols = viewLevel === "desa" ? sosialColsDesa : sosialColsKec;
@@ -1761,34 +1874,129 @@ function SosialAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?:
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        {viewLevel !== "desa" ? (
         <ThreeDonutCard
           title="Indikator Sosial Utama"
           sub="Pendidikan, kesehatan & partisipasi"
           donuts={[
-            { pct: Math.round(avgLit), label: "Melek Huruf",      sublabel: viewLevel === "desa" ? "Rata-rata desa" : "Rata-rata kecamatan",     color: "#8b5cf6" },
-            { pct: Math.round(avgAps), label: "APS Rata-rata",    sublabel: "Angka partisipasi sekolah", color: "#3b82f6" },
-            { pct: 78,                 label: "Cakupan Posyandu", sublabel: "Estimasi cakupan aktif",   color: "#ec4899" },
+            { pct: Math.round(avgLit), label: "Melek Huruf",      sublabel: "Rata-rata kecamatan",           color: "#8b5cf6" },
+            { pct: Math.round(avgAps), label: "APS Rata-rata",    sublabel: "Angka partisipasi sekolah",     color: "#3b82f6" },
+            { pct: 78,                 label: "Cakupan Posyandu", sublabel: "Estimasi cakupan aktif",       color: "#ec4899" },
           ]}
         />
+      ) : (
+        <ThreeDonutCard
+          title="Indikator Sosial Desa"
+          sub="Literasi, fasilitas & cakupan layanan"
+          donuts={[
+            { pct: Math.round(avgLit), label: "Melek Huruf",          sublabel: "Rata-rata literasi 12 desa",                                                       color: "#8b5cf6" },
+            { pct: Math.round((D.reduce((s, k) => s + (k.posyandu || 0), 0) / Math.max(D.length, 1) / 8) * 100), label: "Cakupan Posyandu", sublabel: "Rata-rata posyandu per desa (max 8)", color: "#ec4899" },
+            { pct: Math.round((D.filter((k) => (k.healthFacility || 0) >= 2).length / Math.max(D.length, 1)) * 100), label: "Faskes Memadai", sublabel: "Desa dengan ≥ 2 faskes",                color: "#10b981" },
+          ]}
+        />
+      )}
         <div className="xl:col-span-2 bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground">{viewLevel === "desa" ? "Tren Melek Huruf Desa 2019–2024" : "Tren Melek Huruf Kabupaten 2019–2024"}</p>
-          <p className="text-[10px] text-muted-foreground mb-3">{viewLevel === "desa" ? "Rata-rata tingkat melek huruf desa (%)" : "Rata-rata tingkat melek huruf kabupaten (%)"}</p>
-          <ResponsiveContainer width="100%" height={195}>
-            <AreaChart data={literacyTrend6yr}>
-              <defs>
-                <linearGradient id="litG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.18} />
-                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} domain={[78, 95]} tickFormatter={(v) => v + "%"} />
-              <Tooltip formatter={(v: number) => [v.toFixed(1) + "%", "Melek Huruf"]} />
-              <Area type="monotone" dataKey="rate" name="Melek Huruf" stroke="#8b5cf6" strokeWidth={2.5} fill="url(#litG)" dot={{ r: 4, fill: "#8b5cf6" }} />
-            </AreaChart>
-          </ResponsiveContainer>
+          {viewLevel !== "desa" ? (
+            <>
+              <p className="text-xs font-semibold text-foreground">Tren Melek Huruf Kabupaten 2019–2024</p>
+              <p className="text-[10px] text-muted-foreground mb-3">Rata-rata tingkat melek huruf kabupaten (%)</p>
+              <ResponsiveContainer width="100%" height={195}>
+                <AreaChart data={literacyTrend6yr}>
+                  <defs>
+                    <linearGradient id="litG" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                  <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} domain={[78, 95]} tickFormatter={(v) => v + "%"} />
+                  <Tooltip formatter={(v: number) => [v.toFixed(1) + "%", "Melek Huruf"]} />
+                  <Area type="monotone" dataKey="rate" name="Melek Huruf" stroke="#8b5cf6" strokeWidth={2.5} fill="url(#litG)" dot={{ r: 4, fill: "#8b5cf6" }} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <p className="text-xs font-semibold text-foreground">Melek Huruf & Lama Sekolah per Desa</p>
+                  <p className="text-[10px] text-muted-foreground">Tren perbandingan persentase literasi & lama sekolah 12 desa</p>
+                </div>
+                <div className="flex items-center gap-3 text-[10px]">
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-0.5 rounded bg-purple-500 inline-block" /> Melek Huruf (%)</span>
+                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-0.5 rounded bg-sky-500 inline-block" /> Lama Sekolah (Thn)</span>
+                </div>
+              </div>
+              <ResponsiveContainer width="100%" height={195}>
+                <LineChart
+                  data={[...D].sort((a, b) => (b.literacy || 0) - (a.literacy || 0)).map((k) => ({
+                    name: k.name,
+                    literacy: Number((k.literacy || 0).toFixed(1)),
+                    avgSchooling: Number((k.avgSchooling || 0).toFixed(1)),
+                  }))}
+                  margin={{ top: 10, right: 15, left: 0, bottom: 25 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 8, fill: "#666" }}
+                    interval={0}
+                    angle={-25}
+                    textAnchor="end"
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    yAxisId="left"
+                    domain={[85, 100]}
+                    tick={{ fontSize: 8.5, fill: "#8b5cf6" }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => v + "%"}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    domain={[7, 12]}
+                    tick={{ fontSize: 8.5, fill: "#0ea5e9" }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => v + " thn"}
+                  />
+                  <Tooltip formatter={(v: number, name: string) => [name === "Melek Huruf" ? `${v}%` : `${v} tahun`, name]} />
+                  <Line
+                    yAxisId="left"
+                    type="monotone"
+                    dataKey="literacy"
+                    name="Melek Huruf"
+                    stroke="#8b5cf6"
+                    strokeWidth={2.5}
+                    dot={{ r: 3.5, fill: "#8b5cf6", stroke: "#ffffff", strokeWidth: 1.5 }}
+                    activeDot={{ r: 5.5, fill: "#7c3aed" }}
+                    isAnimationActive={true}
+                    animationDuration={1000}
+                    animationEasing="ease-in-out"
+                  />
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="avgSchooling"
+                    name="Lama Sekolah"
+                    stroke="#0ea5e9"
+                    strokeWidth={2.5}
+                    dot={{ r: 3.5, fill: "#0ea5e9", stroke: "#ffffff", strokeWidth: 1.5 }}
+                    activeDot={{ r: 5.5, fill: "#0284c7" }}
+                    isAnimationActive={true}
+                    animationDuration={1000}
+                    animationEasing="ease-in-out"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </>
+          )}
         </div>
+
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -1935,50 +2143,88 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
 
   type CardDef = { icon: React.ReactNode; label: string; value: string; sub: string; color: string; iconColor: string; trend?: number; bgImage?: string };
 
-  const cards: Record<Category, CardDef[]> = {
+  // ── Cards mode Kecamatan (data dari seluruh kecamatan) ──
+  const cardsKecamatan: Record<Category, CardDef[]> = {
     penduduk: [
-      { icon: <Users size={17} />,      label: "Total Penduduk",         value: fmtK(totalPop),                            sub: viewLevel === "desa" ? "Penduduk Desa 2024" : "Jiwa terdaftar 2024",                                       color: "bg-blue-50",   iconColor: "text-blue-600",   trend: parseFloat(avgGrowth), bgImage: bg1 },
-      { icon: <Users size={17} />,      label: "Laki-laki",              value: fmtK(totalMale),                           sub: (totalPop ? ((totalMale / totalPop) * 100).toFixed(1) : "0") + "% dari total desa",  color: "bg-sky-50",    iconColor: "text-sky-600"   },
-      { icon: <Heart size={17} />,      label: "Perempuan",              value: fmtK(totalFemale),                         sub: (totalPop ? ((totalFemale / totalPop) * 100).toFixed(1) : "0") + "% dari total desa", color: "bg-rose-50",   iconColor: "text-rose-500"  },
-      { icon: <Activity size={17} />,   label: "Rasio Jenis Kelamin",    value: sexRatio,                                  sub: "Laki per 100 perempuan",                                    color: "bg-purple-50", iconColor: "text-purple-600" },
-      { icon: <Building2 size={17} />,  label: "Kepadatan Penduduk",     value: fmt(avgDensity) + "/km²",             sub: viewLevel === "desa" ? "Kepadatan rata-rata desa" : "Jiwa per km persegi",  color: "bg-cyan-50",   iconColor: "text-cyan-600"   },
-      { icon: <Layers size={17} />,     label: "Jumlah KK",              value: fmtK(totalHH),                             sub: "Kepala keluarga terdaftar",                                 color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <TrendingUp size={17} />, label: "Laju Pertumbuhan",       value: "+" + avgGrowth + "%",                     sub: viewLevel === "desa" ? "Rata-rata desa 2023–2024" : "Per tahun 2023–2024", color: "bg-teal-50",   iconColor: "text-teal-600",  trend: parseFloat(avgGrowth) },
-      { icon: <Users size={17} />,      label: "Usia Produktif 15–64", value: fmtK(Math.round(totalPop * 0.659)),   sub: "65.9% dari total penduduk",                                 color: "bg-indigo-50", iconColor: "text-indigo-600" },
+      { icon: <Users size={17} />,      label: "Total Penduduk",           value: fmtK(totalPop),                          sub: "Jiwa terdaftar 2024",                           color: "bg-blue-50",   iconColor: "text-blue-600",   trend: parseFloat(avgGrowth), bgImage: bg1 },
+      { icon: <Users size={17} />,      label: "Laki-laki",                value: fmtK(totalMale),                         sub: (totalPop ? ((totalMale / totalPop) * 100).toFixed(1) : "0") + "% dari total",  color: "bg-sky-50",    iconColor: "text-sky-600" },
+      { icon: <Heart size={17} />,      label: "Perempuan",                value: fmtK(totalFemale),                       sub: (totalPop ? ((totalFemale / totalPop) * 100).toFixed(1) : "0") + "% dari total", color: "bg-rose-50",   iconColor: "text-rose-500" },
+      { icon: <Activity size={17} />,   label: "Rasio Jenis Kelamin",      value: sexRatio,                                sub: "Laki per 100 perempuan",                        color: "bg-purple-50", iconColor: "text-purple-600" },
+      { icon: <Building2 size={17} />,  label: "Kepadatan Penduduk",       value: fmt(avgDensity) + "/km²",           sub: "Jiwa per km persegi",                           color: "bg-cyan-50",   iconColor: "text-cyan-600" },
+      { icon: <Layers size={17} />,     label: "Jumlah KK",                value: fmtK(totalHH),                           sub: "Kepala keluarga terdaftar",                     color: "bg-amber-50",  iconColor: "text-amber-600" },
+      { icon: <TrendingUp size={17} />, label: "Laju Pertumbuhan",         value: "+" + avgGrowth + "%",                   sub: "Per tahun 2023–2024",                           color: "bg-teal-50",   iconColor: "text-teal-600",  trend: parseFloat(avgGrowth) },
+      { icon: <Users size={17} />,      label: "Usia Produktif 15–64",     value: fmtK(Math.round(totalPop * 0.659)),      sub: "Estimasi 65.9% dari total",                     color: "bg-indigo-50", iconColor: "text-indigo-600" },
     ],
     geografis: [
-      { icon: <Map size={17} />,        label: "Luas Wilayah Total",     value: totalArea.toFixed(0) + " km²",        sub: viewLevel === "desa" ? "Wilayah desa Labuhan Haji" : "Wilayah yang dipilih", color: "bg-green-50",  iconColor: "text-green-600", bgImage: bg2 },
-      { icon: <Building2 size={17} />,  label: viewLevel === "desa" ? "Jumlah Desa" : "Jumlah Desa/Kel.", value: String(statRows.length), sub: viewLevel === "desa" ? "Desa di Labuhan Haji" : "Desa dan kelurahan aktif", color: "bg-teal-50", iconColor: "text-teal-600" },
-      { icon: <MapPin size={17} />,     label: "Jumlah Dusun",           value: String(totalHamlets),                      sub: "Dusun/lingkungan desa",              color: "bg-sky-50",    iconColor: "text-sky-600"    },
-      { icon: <Activity size={17} />,   label: "Panjang Jalan",          value: totalRoad.toFixed(0) + " km",              sub: "Jaringan jalan desa",                color: "bg-blue-50",   iconColor: "text-blue-600"   },
-      { icon: <Layers size={17} />,     label: "Ketinggian Rata-rata",   value: avgElev + " mdpl",                         sub: "Di atas permukaan laut",             color: "bg-violet-50", iconColor: "text-violet-600" },
-      { icon: <MapPin size={17} />,     label: viewLevel === "desa" ? "Kecamatan Induk" : "Jumlah Kecamatan", value: viewLevel === "desa" ? "Labuhan Haji" : String(statRows.length), sub: viewLevel === "desa" ? "Kecamatan induk wilayah" : "Wilayah kecamatan aktif", color: "bg-amber-50", iconColor: "text-amber-600" },
-      { icon: <Building2 size={17} />,  label: "% Lahan Sawah",          value: avgSawah + "%",                            sub: viewLevel === "desa" ? "Rata-rata lahan sawah desa" : "Rata-rata dari total lahan", color: "bg-lime-50", iconColor: "text-lime-600" },
-      { icon: <Activity size={17} />,   label: "Kepadatan Penduduk",     value: fmt(avgDensity) + "/km²",             sub: "Jiwa per km persegi",                color: "bg-rose-50",   iconColor: "text-rose-500"   },
+      { icon: <Map size={17} />,        label: "Luas Wilayah Total",       value: totalArea.toFixed(0) + " km²",      sub: "Wilayah yang dipilih",                          color: "bg-green-50",  iconColor: "text-green-600", bgImage: bg2 },
+      { icon: <Building2 size={17} />,  label: "Jumlah Desa/Kel.",         value: String(statRows.length),                 sub: "Desa dan kelurahan aktif",                      color: "bg-teal-50",   iconColor: "text-teal-600" },
+      { icon: <MapPin size={17} />,     label: "Jumlah Dusun",             value: String(totalHamlets),                    sub: "Dusun/lingkungan desa",                         color: "bg-sky-50",    iconColor: "text-sky-600" },
+      { icon: <Activity size={17} />,   label: "Panjang Jalan",            value: totalRoad.toFixed(0) + " km",            sub: "Jaringan jalan desa",                           color: "bg-blue-50",   iconColor: "text-blue-600" },
+      { icon: <Layers size={17} />,     label: "Ketinggian Rata-rata",     value: avgElev + " mdpl",                       sub: "Di atas permukaan laut",                        color: "bg-violet-50", iconColor: "text-violet-600" },
+      { icon: <MapPin size={17} />,     label: "Jumlah Kecamatan",         value: String(statRows.length),                 sub: "Wilayah kecamatan aktif",                       color: "bg-amber-50",  iconColor: "text-amber-600" },
+      { icon: <Building2 size={17} />,  label: "% Lahan Sawah",            value: avgSawah + "%",                          sub: "Rata-rata dari total lahan",                    color: "bg-lime-50",   iconColor: "text-lime-600" },
+      { icon: <Activity size={17} />,   label: "Kepadatan Penduduk",       value: fmt(avgDensity) + "/km²",           sub: "Jiwa per km persegi",                           color: "bg-rose-50",   iconColor: "text-rose-500" },
     ],
     ekonomi: [
-      { icon: <Briefcase size={17} />,  label: "Tingkat Pengangguran",   value: avgUnemp + "%",                            sub: viewLevel === "desa" ? "Rata-rata desa 2024" : "Rata-rata kecamatan 2024", color: "bg-red-50", iconColor: "text-red-500", bgImage: bg3 },
-      { icon: <TrendingUp size={17} />, label: "PDRB Per Kapita",        value: "Rp " + fmtK(avgPdrb * 1000),             sub: "Rata-rata per kapita / tahun",       color: "bg-green-50",  iconColor: "text-green-600", trend: 3.2 },
-      { icon: <Building2 size={17} />,  label: "Jumlah Pasar",           value: String(totalMarkets),                      sub: "Pasar tradisional & modern",         color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <Layers size={17} />,     label: "Industri Kecil/RT",      value: String(totalIndustry),                     sub: "Usaha industri rumahan desa",        color: "bg-orange-50", iconColor: "text-orange-600" },
-      { icon: <Briefcase size={17} />,  label: "Jumlah Koperasi",        value: String(totalCoops),                        sub: "Koperasi aktif desa",                color: "bg-blue-50",   iconColor: "text-blue-600"   },
-      { icon: <Users size={17} />,      label: "Angkatan Kerja",         value: fmtK(Math.round(totalPop * 0.55)),         sub: "Estimasi 55% dari penduduk",         color: "bg-indigo-50", iconColor: "text-indigo-600" },
-      { icon: <Activity size={17} />,   label: "Sektor Pertanian",       value: "42.3%",                                   sub: "Tenaga kerja di pertanian",          color: "bg-lime-50",   iconColor: "text-lime-600"   },
-      { icon: <TrendingUp size={17} />, label: "Pertumbuhan Ekonomi",    value: "+5.2%",                                   sub: "Estimasi riil 2023–2024",            color: "bg-teal-50",   iconColor: "text-teal-600",  trend: 5.2 },
+      { icon: <Briefcase size={17} />,  label: "Tingkat Pengangguran",     value: avgUnemp + "%",                          sub: "Rata-rata kecamatan 2024",                      color: "bg-red-50",    iconColor: "text-red-500",   bgImage: bg3 },
+      { icon: <TrendingUp size={17} />, label: "PDRB Per Kapita",          value: "Rp " + fmtK(avgPdrb * 1000),           sub: "Rata-rata per kapita / tahun",                  color: "bg-green-50",  iconColor: "text-green-600", trend: 3.2 },
+      { icon: <Building2 size={17} />,  label: "Jumlah Pasar",             value: String(totalMarkets),                    sub: "Pasar tradisional & modern",                    color: "bg-amber-50",  iconColor: "text-amber-600" },
+      { icon: <Layers size={17} />,     label: "Industri Kecil/RT",        value: String(totalIndustry),                   sub: "Usaha industri rumahan",                        color: "bg-orange-50", iconColor: "text-orange-600" },
+      { icon: <Briefcase size={17} />,  label: "Jumlah Koperasi",          value: String(totalCoops),                      sub: "Koperasi aktif",                                color: "bg-blue-50",   iconColor: "text-blue-600" },
+      { icon: <Users size={17} />,      label: "Angkatan Kerja",           value: fmtK(Math.round(totalPop * 0.55)),       sub: "Estimasi 55% dari penduduk",                    color: "bg-indigo-50", iconColor: "text-indigo-600" },
+      { icon: <Activity size={17} />,   label: "Sektor Pertanian",         value: "42.3%",                                 sub: "Tenaga kerja di pertanian",                     color: "bg-lime-50",   iconColor: "text-lime-600" },
+      { icon: <TrendingUp size={17} />, label: "Pertumbuhan Ekonomi",      value: "+5.2%",                                 sub: "Estimasi riil 2023–2024",                       color: "bg-teal-50",   iconColor: "text-teal-600",  trend: 5.2 },
     ],
     sosial: [
-      { icon: <GraduationCap size={17} />, label: "Melek Huruf",         value: avgLiteracy + "%",                         sub: viewLevel === "desa" ? "Rata-rata desa" : "Rata-rata kecamatan", color: "bg-violet-50", iconColor: "text-violet-600", trend: 0.8, bgImage: bg4 },
-      { icon: <GraduationCap size={17} />, label: "Rata-rata Lama Sekolah", value: avgSchool + " thn",                    sub: "Mean years of schooling",            color: "bg-blue-50",   iconColor: "text-blue-600"   },
-      { icon: <Building2 size={17} />,  label: "Jumlah Sekolah",         value: String(totalSchools),                      sub: "SD + SMP + SMA/K sederajat",         color: "bg-sky-50",    iconColor: "text-sky-600",   trend: 0.3 },
-      { icon: <Heart size={17} />,      label: "Fasilitas Kesehatan",    value: String(totalHealth),                       sub: "Puskesmas + Pustu + Poskesdes",      color: "bg-rose-50",   iconColor: "text-rose-500"   },
-      { icon: <Heart size={17} />,      label: "Posyandu",               value: String(totalPostyandu),                    sub: "Pos Pelayanan Terpadu desa",         color: "bg-pink-50",   iconColor: "text-pink-500"   },
-      { icon: <Layers size={17} />,     label: "Tempat Ibadah",          value: String(totalWorship),                      sub: "Masjid, musala di desa",             color: "bg-amber-50",  iconColor: "text-amber-600"  },
-      { icon: <GraduationCap size={17} />, label: "Angka Partisipasi Sek.", value: avgAps + "%",                           sub: viewLevel === "desa" ? "Rata-rata APS desa" : "Rata-rata APS kecamatan", color: "bg-teal-50", iconColor: "text-teal-600" },
-      { icon: <Users size={17} />,      label: "Jumlah KK",              value: fmtK(totalHH),                             sub: "Kepala keluarga terdaftar",          color: "bg-indigo-50", iconColor: "text-indigo-600" },
+      { icon: <GraduationCap size={17} />, label: "Melek Huruf",           value: avgLiteracy + "%",                       sub: "Rata-rata kecamatan",                           color: "bg-violet-50", iconColor: "text-violet-600", trend: 0.8, bgImage: bg4 },
+      { icon: <GraduationCap size={17} />, label: "Rata-rata Lama Sekolah",value: avgSchool + " thn",                      sub: "Mean years of schooling",                       color: "bg-blue-50",   iconColor: "text-blue-600" },
+      { icon: <Building2 size={17} />,  label: "Jumlah Sekolah",           value: String(totalSchools),                    sub: "SD + SMP + SMA/K sederajat",                    color: "bg-sky-50",    iconColor: "text-sky-600",   trend: 0.3 },
+      { icon: <Heart size={17} />,      label: "Fasilitas Kesehatan",      value: String(totalHealth),                     sub: "Puskesmas + Pustu + Poskesdes",                 color: "bg-rose-50",   iconColor: "text-rose-500" },
+      { icon: <Heart size={17} />,      label: "Posyandu",                 value: String(totalPostyandu),                  sub: "Pos Pelayanan Terpadu",                         color: "bg-pink-50",   iconColor: "text-pink-500" },
+      { icon: <Layers size={17} />,     label: "Tempat Ibadah",            value: String(totalWorship),                    sub: "Masjid, musala di desa",                        color: "bg-amber-50",  iconColor: "text-amber-600" },
+      { icon: <GraduationCap size={17} />, label: "Angka Partisipasi Sek.",value: avgAps + "%",                            sub: "Rata-rata APS kecamatan",                       color: "bg-teal-50",   iconColor: "text-teal-600" },
+      { icon: <Users size={17} />,      label: "Jumlah KK",                value: fmtK(totalHH),                           sub: "Kepala keluarga terdaftar",                     color: "bg-indigo-50", iconColor: "text-indigo-600" },
     ],
   };
 
-  const activeCards = cards[category];
+  // ── Cards mode Desa — hanya data aktual dari field DesaRow ──
+  const cardsDesa: Record<Category, CardDef[]> = {
+    penduduk: [
+      { icon: <Users size={17} />,      label: "Total Penduduk",           value: fmtK(totalPop),                          sub: "Total penduduk 12 desa 2024",                   color: "bg-blue-50",   iconColor: "text-blue-600",  bgImage: bg1 },
+      { icon: <Users size={17} />,      label: "Laki-laki",                value: fmtK(totalMale),                         sub: (totalPop ? ((totalMale / totalPop) * 100).toFixed(1) : "0") + "% dari total penduduk",  color: "bg-sky-50",    iconColor: "text-sky-600" },
+      { icon: <Heart size={17} />,      label: "Perempuan",                value: fmtK(totalFemale),                       sub: (totalPop ? ((totalFemale / totalPop) * 100).toFixed(1) : "0") + "% dari total penduduk", color: "bg-rose-50",   iconColor: "text-rose-500" },
+      { icon: <Activity size={17} />,   label: "Rasio Jenis Kelamin",      value: sexRatio,                                sub: "Laki per 100 perempuan",                        color: "bg-purple-50", iconColor: "text-purple-600" },
+      { icon: <Building2 size={17} />,  label: "Kepadatan Penduduk",       value: fmt(avgDensity) + "/km²",           sub: "Rata-rata kepadatan per desa",                  color: "bg-cyan-50",   iconColor: "text-cyan-600" },
+      { icon: <Layers size={17} />,     label: "Jumlah KK",                value: fmtK(totalHH),                           sub: "Kepala keluarga terdaftar",                     color: "bg-amber-50",  iconColor: "text-amber-600" },
+    ],
+    geografis: [
+      { icon: <Map size={17} />,        label: "Luas Wilayah Total",       value: totalArea.toFixed(2) + " km²",      sub: "12 desa Kecamatan Labuhan Haji",                color: "bg-green-50",  iconColor: "text-green-600", bgImage: bg2 },
+      { icon: <Building2 size={17} />,  label: "Jumlah Desa",              value: String(statRows.length),                 sub: "Desa di Kec. Labuhan Haji",                     color: "bg-teal-50",   iconColor: "text-teal-600" },
+      { icon: <MapPin size={17} />,     label: "Jumlah Dusun",             value: String(totalHamlets),                    sub: "Total dusun seluruh desa",                      color: "bg-sky-50",    iconColor: "text-sky-600" },
+      { icon: <Activity size={17} />,   label: "Panjang Jalan",            value: totalRoad.toFixed(1) + " km",            sub: "Total jaringan jalan desa",                     color: "bg-blue-50",   iconColor: "text-blue-600" },
+      { icon: <Layers size={17} />,     label: "Ketinggian Rata-rata",     value: avgElev + " mdpl",                       sub: "Rata-rata elevasi per desa",                    color: "bg-violet-50", iconColor: "text-violet-600" },
+      { icon: <Building2 size={17} />,  label: "% Lahan Sawah",            value: avgSawah + "%",                          sub: "Rata-rata lahan sawah per desa",                color: "bg-lime-50",   iconColor: "text-lime-600" },
+    ],
+    ekonomi: [
+      { icon: <Briefcase size={17} />,  label: "Tingkat Pengangguran",     value: avgUnemp + "%",                          sub: "Rata-rata pengangguran desa 2024",              color: "bg-red-50",    iconColor: "text-red-500",   bgImage: bg3 },
+      { icon: <Building2 size={17} />,  label: "Jumlah Pasar",             value: String(totalMarkets),                    sub: "Pasar tradisional & modern",                    color: "bg-amber-50",  iconColor: "text-amber-600" },
+      { icon: <Layers size={17} />,     label: "Industri Kecil/RT",        value: String(totalIndustry),                   sub: "Usaha industri rumah tangga",                   color: "bg-orange-50", iconColor: "text-orange-600" },
+      { icon: <Briefcase size={17} />,  label: "Jumlah Koperasi",          value: String(totalCoops),                      sub: "Koperasi aktif di desa",                        color: "bg-blue-50",   iconColor: "text-blue-600" },
+      { icon: <TrendingUp size={17} />, label: "PDRB/Kapita (Est.)",       value: "Rp " + fmtK(avgPdrb * 1000),           sub: "Estimasi rata-rata per kapita",                 color: "bg-green-50",  iconColor: "text-green-600" },
+    ],
+    sosial: [
+      { icon: <GraduationCap size={17} />, label: "Melek Huruf",           value: avgLiteracy + "%",                       sub: "Rata-rata tingkat literasi desa",                color: "bg-violet-50", iconColor: "text-violet-600", bgImage: bg4 },
+      { icon: <GraduationCap size={17} />, label: "Rata-rata Lama Sekolah",value: avgSchool + " thn",                      sub: "Rata-rata lama sekolah per desa",               color: "bg-blue-50",   iconColor: "text-blue-600" },
+      { icon: <Building2 size={17} />,  label: "Jumlah Sekolah",           value: String(totalSchools),                    sub: "SD + SMP + SMA/K se-kecamatan",                 color: "bg-sky-50",    iconColor: "text-sky-600" },
+      { icon: <Heart size={17} />,      label: "Fasilitas Kesehatan",      value: String(totalHealth),                     sub: "Puskesmas + Pustu + Poskesdes",                 color: "bg-rose-50",   iconColor: "text-rose-500" },
+      { icon: <Heart size={17} />,      label: "Posyandu",                 value: String(totalPostyandu),                  sub: "Pos Pelayanan Terpadu aktif",                   color: "bg-pink-50",   iconColor: "text-pink-500" },
+      { icon: <Layers size={17} />,     label: "Tempat Ibadah",            value: String(totalWorship),                    sub: "Masjid & musala se-kecamatan",                  color: "bg-amber-50",  iconColor: "text-amber-600" },
+    ],
+  };
+
+  const activeCards = viewLevel === "desa" ? cardsDesa[category] : cardsKecamatan[category];
+
+
 
   return (
     <div className="space-y-5 p-[23px]">
@@ -3140,6 +3386,7 @@ export default function App() {
           bpd: Number(d.bpd || 0),
         };
       });
+      desaLabuhanHaji.length = 0; // clear dummy data before loading from Supabase
       desaLabuhanHaji.push(...mappedDesa);
     }
       // ─── Fetch tren_penduduk ───

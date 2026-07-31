@@ -24,7 +24,7 @@ export default function Sosial() {
 
   const secondMetric = viewLevel === "kecamatan"
     ? kecamatan.reduce((s, k) => s + k.schoolCount, 0)
-    : desaLabuhanHaji.reduce((s, k) => s + k.rt, 0);
+    : desaLabuhanHaji.reduce((s, k) => s + (k.rt ?? 0), 0);
 
   const thirdMetric = viewLevel === "kecamatan"
     ? kecamatan.reduce((s, k) => s + k.healthFacility, 0)

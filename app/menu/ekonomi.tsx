@@ -20,11 +20,11 @@ export default function Ekonomi() {
 
   const firstMetric = viewLevel === "kecamatan" 
     ? "Rp " + fmt(Math.round(kecamatan.reduce((s, k) => s + k.pdrb, 0) / kecamatan.length)) + " rb"
-    : desaLabuhanHaji.reduce((s, k) => s + k.bankUmum, 0);
+    : desaLabuhanHaji.reduce((s, k) => s + (k.bankUmum ?? 0), 0);
 
   const secondMetric = viewLevel === "kecamatan" 
     ? kecamatan.reduce((s, k) => s + k.markets, 0)
-    : desaLabuhanHaji.reduce((s, k) => s + k.bpr, 0);
+    : desaLabuhanHaji.reduce((s, k) => s + (k.rt ?? 0), 0);
     
   const thirdMetric = viewLevel === "kecamatan" 
     ? kecamatan.reduce((s, k) => s + k.industry, 0)
