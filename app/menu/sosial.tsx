@@ -3,7 +3,7 @@ import { Search, Filter, Download, BookOpen, HeartPulse, GraduationCap } from "l
 import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt } from "../App";
 
 export default function Sosial() {
-  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("kecamatan");
+  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("literacy");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");

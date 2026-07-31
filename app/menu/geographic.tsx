@@ -3,7 +3,7 @@ import { Search, Filter, Download, Map, Home, Mountain } from "lucide-react";
 import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK } from "../App";
 
 export default function Geographic() {
-  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("kecamatan");
+  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("area");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");

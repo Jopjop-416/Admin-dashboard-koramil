@@ -3,7 +3,7 @@ import { Search, Filter, Download, Users, TrendingUp, Activity } from "lucide-re
 import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK } from "../App";
 
 export default function Populasi() {
-  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("kecamatan");
+  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("population");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");

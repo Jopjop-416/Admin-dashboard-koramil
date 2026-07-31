@@ -3,7 +3,7 @@ import { Search, Filter, Download, Briefcase, Store, Factory } from "lucide-reac
 import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK } from "../App";
 
 export default function Ekonomi() {
-  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("kecamatan");
+  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("pdrb");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");

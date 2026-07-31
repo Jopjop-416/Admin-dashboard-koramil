@@ -914,7 +914,17 @@ function DonutRing({ pct, label, sublabel, color, horizontal }: { pct: number; l
   const r = 34, cx = 46, cy = 46;
   const circ = 2 * Math.PI * r;
   const safePct = Math.max(0, Math.min(100, pct));
-  const dash = (safePct / 100) * circ;
+  const [currentPct, setCurrentPct] = useState(0);
+
+  useEffect(() => {
+    setCurrentPct(0);
+    const timer = setTimeout(() => {
+      setCurrentPct(safePct);
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [pct, safePct]);
+
+  const dash = (currentPct / 100) * circ;
   return (
     <div className={`flex ${horizontal ? 'flex-row text-left' : 'flex-col text-center'} items-center gap-3 flex-1 min-w-0`}>
       <div className="relative shrink-0">
@@ -1063,6 +1073,9 @@ function PopulationPieCard({
               strokeWidth={8}
               labelLine={false}
               label={renderLabel}
+              isAnimationActive={true}
+              animationDuration={1200}
+              animationEasing="ease-in-out"
             >
               {data.map((item) => (
                 <Cell key={item.name} fill={item.color} />
@@ -1136,6 +1149,7 @@ function PopulationAnalytics({
   onClearFocus,
   hideMapAndFocus,
   viewLevel = "kecamatan",
+  sidebarChartHeight = 260,
 }: {
   D: any[];
   scaleFactor: number;
@@ -1144,6 +1158,7 @@ function PopulationAnalytics({
   onClearFocus: () => void;
   hideMapAndFocus?: boolean;
   viewLevel?: "kecamatan" | "desa";
+  sidebarChartHeight?: number;
 }) {
   const activeRows = selectedDistrict ? [selectedDistrict] : D;
   const n = activeRows.length || 1;
@@ -1161,6 +1176,10 @@ function PopulationAnalytics({
   const sortedByDensity = [...activeRows].sort((a, b) => (b.density || 0) - (a.density || 0));
   const mostDenseDesa = sortedByDensity[0];
   const leastDenseDesa = sortedByDensity[sortedByDensity.length - 1];
+  const totalHamlets   = activeRows.reduce((s, k) => s + (Number(k.hamlets) || 0), 0);
+  const totalPosyandu  = activeRows.reduce((s, k) => s + (Number(k.posyandu) || 0), 0);
+  const totalWorship   = activeRows.reduce((s, k) => s + (Number(k.worshipPlace) || 0), 0);
+  const totalRoadLength = activeRows.reduce((s, k) => s + (Number(k.roadLength) || 0), 0);
 
   const pctLakiLaki   = totalPop > 0 ? Math.round((totalMale / totalPop) * 100) : 49;
   const pctPerempuan  = totalPop > 0 ? Math.round((totalFemale / totalPop) * 100) : 51;
@@ -1246,7 +1265,7 @@ function PopulationAnalytics({
           </div>
           <button
             onClick={onClearFocus}
-            className="text-[11px] font-medium px-3 py-1.5 rounded-lg border border-border bg-secondary hover:bg-secondary/80 transition-colors"
+            className="text-[11px] text-white font-medium px-3 py-1.5 rounded-lg border border-border bg-red-500 hover:bg-red-600 transition-colors"
           >
             Tampilkan semua
           </button>
@@ -1275,84 +1294,158 @@ function PopulationAnalytics({
             }
           />
 
-          <div className="bg-card border border-border rounded-xl p-5">
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
             <p className="text-xs font-semibold text-foreground">Demografi & Rumah Tangga</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5 mb-4">
+            <p className="text-[10px] text-muted-foreground mt-0.5 mb-3.5">
               {selectedDistrict ? `Ringkasan demografi ${selectedDistrict.name}` : (viewLevel === "desa" ? "Ringkasan demografi 12 desa Labuhan Haji" : "Ringkasan demografi seluruh kecamatan")}
             </p>
-            <div className="space-y-4">
-              {!hideMapAndFocus && (
-                <div
-                  className="relative overflow-hidden rounded-lg border border-blue-100 p-4"
-                  style={{
-                    backgroundImage: `linear-gradient(rgba(255,255,255,0.72), rgba(255,255,255,0.72)), url(${foto3})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                  }}
-                >
-                  <div className="flex items-end justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-semibold text-slate-700">Total Kepala Keluarga (KK)</p>
-                      <p className="mt-1 text-2xl font-medium leading-none text-slate-900">
-                        {fmt(totalHH)}<span className="text-sm text-slate-700 ml-1">KK</span>
-                      </p>
-                      <p className="text-[10px] text-slate-600 mt-1">Rata-rata {avgHouseholdSize} jiwa / KK</p>
-                    </div>
-                    <div className="flex h-12 items-end gap-1">
-                      <span className="w-3.5 rounded-t bg-blue-300 border-1 border-white" style={{ height: `${Math.min(100, Math.max(20, (totalHH / (selectedDistrict ? 3000 : 35000)) * 100))}%` }} />
-                      <span className="w-3.5 rounded-t bg-blue-500 border-1 border-white" style={{ height: `${Math.min(100, Math.max(20, (totalMale / (totalPop || 1)) * 100))}%` }} />
-                      <span className="w-3.5 rounded-t bg-blue-700 border-1 border-white" style={{ height: `${Math.min(100, Math.max(20, (totalFemale / (totalPop || 1)) * 100))}%` }} />
-                    </div>
+            <div className="space-y-3.5">
+              <div className="relative overflow-hidden rounded-xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-br from-blue-50/80 via-slate-50 to-indigo-50/60 dark:from-slate-900 dark:to-blue-950/40 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-semibold text-blue-900 dark:text-blue-200">Total Kepala Keluarga (KK)</p>
+                    <p className="mt-1 text-xl font-bold leading-tight text-slate-900 dark:text-slate-100">
+                      {fmt(totalHH)}<span className="text-xs font-medium text-slate-600 dark:text-slate-400 ml-1">KK</span>
+                    </p>
+                    <p className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">Rata-rata {avgHouseholdSize} jiwa / KK</p>
+                  </div>
+                  <div className="flex h-10 items-end gap-1 shrink-0 px-1">
+                    <span className="w-2.5 rounded-t bg-blue-400/80" style={{ height: `${Math.min(100, Math.max(25, (totalHH / (selectedDistrict ? 2000 : 35000)) * 100))}%` }} title="KK" />
+                    <span className="w-2.5 rounded-t bg-blue-600" style={{ height: `${Math.min(100, Math.max(25, (totalMale / (totalPop || 1)) * 100))}%` }} title="Laki-laki" />
+                    <span className="w-2.5 rounded-t bg-indigo-600" style={{ height: `${Math.min(100, Math.max(25, (totalFemale / (totalPop || 1)) * 100))}%` }} title="Perempuan" />
                   </div>
                 </div>
-              )}
+              </div>
 
               {[
-                { label: "Kepadatan Penduduk", value: `${fmt(avgDensity)} /km²`, note: "jiwa per km persegi", pct: Math.min(100, (avgDensity / 2500) * 100), color: "#3b82f6" },
-                { label: "Rata-rata Ukuran KK", value: `${avgHouseholdSize} jiwa`, note: "anggota keluarga / KK", pct: Math.min(100, (Number(avgHouseholdSize) / 5) * 100), color: "#10b981" },
-                { label: "Rasio Jenis Kelamin", value: `${sexRatioVal} : 100`, note: "laki-laki per 100 perempuan", pct: Math.min(100, sexRatioVal), color: "#8b5cf6" },
+                { label: "Kepadatan Penduduk", value: `${fmt(avgDensity)} /km²`, note: "jiwa per km²", pct: Math.min(100, (avgDensity / 2500) * 100), color: "#3b82f6" },
+                { label: "Rata-rata Ukuran KK", value: `${avgHouseholdSize} jiwa`, note: "anggota / KK", pct: Math.min(100, (Number(avgHouseholdSize) / 5) * 100), color: "#10b981" },
+                { label: "Rasio Jenis Kelamin", value: `${sexRatioVal} : 100`, note: "L per 100 P", pct: Math.min(100, sexRatioVal), color: "#8b5cf6" },
               ].map((item) => (
                 <div key={item.label}>
-                  <div className="mb-1.5 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[11px] font-semibold text-foreground">{item.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{item.note}</p>
+                  <div className="mb-1 flex items-center justify-between gap-2 text-[10px]">
+                    <div className="min-w-0 truncate">
+                      <span className="font-semibold text-foreground">{item.label}</span>
+                      <span className="text-muted-foreground ml-1 text-[9px]">({item.note})</span>
                     </div>
-                    <p className="text-xs font-normal text-foreground">{item.value}</p>
+                    <span className="font-medium text-foreground shrink-0">{item.value}</span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
-                    <div className="h-full rounded-full" style={{ width: `${Math.max(8, item.pct)}%`, backgroundColor: item.color }} />
+                    <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.max(8, item.pct)}%`, backgroundColor: item.color }} />
                   </div>
                 </div>
               ))}
 
-              <div className="rounded-lg border border-border bg-secondary/40 p-3">
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <div>
-                    <p className="text-[10px] font-semibold text-foreground">Sorotan Kependudukan</p>
-                    <p className="text-[10px] text-muted-foreground">Kepadatan tertinggi & terendah</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[11px] font-normal text-foreground">{selectedDistrict ? selectedDistrict.name : (viewLevel === "desa" ? "Labuhan Haji" : "Kecamatan")}</p>
-                    <p className="text-[10px] text-muted-foreground">{n} wilayah</p>
-                  </div>
+              {/* Sorotan Kependudukan / Ringkasan Wilayah (tampil di dashboard utama, disembunyikan di panel samping) */}
+              {!hideMapAndFocus && !(viewLevel === "desa" && !hideMapAndFocus) && (
+                <div className="rounded-xl border border-border bg-secondary/30 p-3">
+                  {selectedDistrict ? (
+                    <div className="grid grid-cols-2 gap-2 text-center text-[10px]">
+                      <div className="rounded-lg bg-card border border-border/50 p-2 min-w-0">
+                        <p className="text-[9px] text-muted-foreground">Luas Wilayah</p>
+                        <p className="mt-0.5 text-xs font-bold text-foreground">{selectedDistrict.area} km²</p>
+                      </div>
+                      <div className="rounded-lg bg-card border border-border/50 p-2 min-w-0">
+                        <p className="text-[9px] text-muted-foreground">Lahan Sawah</p>
+                        <p className="mt-0.5 text-xs font-bold text-emerald-600">{selectedDistrict.sawahPct ?? 0}%</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <p className="text-[10px] font-semibold text-foreground">Sorotan Kependudukan</p>
+                        <span className="text-[9px] text-muted-foreground">{n} {viewLevel === "desa" ? "desa" : "kecamatan"}</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-lg bg-card border border-border/50 p-2 min-w-0">
+                          <p className="text-[9px] text-muted-foreground">Terpadat</p>
+                          <p className="mt-0.5 text-[10px] font-bold text-foreground truncate" title={mostDenseDesa?.name}>{mostDenseDesa?.name ?? "-"}</p>
+                          <p className="text-[9px] font-medium text-blue-600">{fmt(mostDenseDesa?.density)}/km²</p>
+                        </div>
+                        <div className="rounded-lg bg-card border border-border/50 p-2 min-w-0">
+                          <p className="text-[9px] text-muted-foreground">Paling Renggang</p>
+                          <p className="mt-0.5 text-[10px] font-bold text-foreground truncate" title={leastDenseDesa?.name}>{leastDenseDesa?.name ?? "-"}</p>
+                          <p className="text-[9px] font-medium text-emerald-600">{fmt(leastDenseDesa?.density)}/km²</p>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-md bg-card px-2.5 py-2">
-                    <p className="text-[9px] text-muted-foreground">Terpadat</p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-foreground truncate">{mostDenseDesa?.name ?? "-"}</p>
-                    <p className="text-[9px] font-medium">{fmt(mostDenseDesa?.density)}/km²</p>
-                  </div>
-                  <div className="rounded-md bg-card px-2.5 py-2">
-                    <p className="text-[9px] text-muted-foreground">Paling Renggang</p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-foreground truncate">{leastDenseDesa?.name ?? "-"}</p>
-                    <p className="text-[9px] font-medium">{fmt(leastDenseDesa?.density)}/km²</p>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
           </div>
+
           {!hideMapAndFocus && viewLevel !== "desa" && indikatorLayananBlock}
+
+          {/* Mode Desa: Fasilitas Kesehatan Desa (Hanya di Dashboard Utama di kolom kiri) */}
+          {viewLevel === "desa" && !hideMapAndFocus && (
+            <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <p className="text-xs font-semibold text-foreground">Fasilitas Kesehatan Desa</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">Posyandu & Faskes</p>
+                </div>
+                <div className="text-right">
+                  <span className="text-sm font-bold dark:text-indigo-400">{totalPosyandu + totalHealth}</span>
+                  <span className="text-xs font-medium text-muted-foreground ml-1">Unit</span>
+                  <p className="text-[9px] text-muted-foreground">{(totalPop > 0 ? ((totalPosyandu + totalHealth) / (totalPop / 1000)).toFixed(1) : "0")} unit / 1k jiwa</p>
+                </div>
+              </div>
+
+              {/* Chart Layanan Kesehatan vs Populasi Desa */}
+              <div className="mt-2 pt-2 border-t border-border/50">
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-2">
+                  <span className="font-medium text-foreground">Distribusi Layanan Kesehatan per Desa</span>
+                  <div className="flex items-center gap-3 text-[9px]">
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Posyandu</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-600 inline-block" /> Faskes</span>
+                  </div>
+                </div>
+                <ResponsiveContainer width="100%" height={165}>
+                  <BarChart
+                    data={(D && D.length > 0 ? D : activeRows).map((k) => ({
+                      name: k.name.length > 10 ? k.name.slice(0, 9) + "…" : k.name,
+                      fullName: k.name,
+                      posyandu: Number(k.posyandu) || 0,
+                      faskes: Number(k.healthFacility) || 0,
+                      pop: k.population || 0,
+                      ratio: k.population ? (((Number(k.posyandu) + Number(k.healthFacility)) / (k.population / 1000)).toFixed(1)) : 0
+                    }))}
+                    margin={{ top: 5, right: 5, left: -20, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                    <XAxis dataKey="name" tick={{ fontSize: 8, fill: "#888" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const d = payload[0].payload;
+                          return (
+                            <div className="rounded-lg border border-border bg-card p-2 text-[10px] shadow-md space-y-1">
+                              <p className="font-bold text-foreground">{d.fullName}</p>
+                              <p className="text-muted-foreground">Populasi: <span className="font-semibold text-foreground">{fmt(d.pop)} jiwa</span></p>
+                              <div className="flex items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400">
+                                <span>Posyandu:</span> <span className="font-bold">{d.posyandu} unit</span>
+                              </div>
+                              <div className="flex items-center justify-between gap-3 dark:text-indigo-400">
+                                <span>Faskes:</span> <span className="font-bold">{d.faskes} unit</span>
+                              </div>
+                              <p className="text-[9px] text-muted-foreground pt-1 border-t border-border/50">
+                                Rasio: <span className="font-semibold text-foreground">{d.ratio} unit / 1.000 jiwa</span>
+                              </p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Bar dataKey="posyandu" name="Posyandu" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="faskes" name="Faskes" stackId="a" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
         </div>
         <div className="xl:col-span-2 space-y-5">
         {!hideMapAndFocus && (
@@ -1389,7 +1482,7 @@ function PopulationAnalytics({
                 <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
                 <Tooltip formatter={(v, name) => [fmt(Number(v)), String(name)]} />
                 {top5.map((k, i) => (
-                  <Line key={k.id} type="monotone" dataKey={k.name} stroke={LINE_COLORS[i]} strokeWidth={2} dot={false} />
+                  <Line key={k.id} type="monotone" dataKey={k.name} stroke={LINE_COLORS[i]} strokeWidth={2} dot={false} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
                 ))}
               </LineChart>
             </ResponsiveContainer>
@@ -1397,21 +1490,21 @@ function PopulationAnalytics({
         )}
 
         {viewLevel !== "desa" && (
-          <div className="bg-card border border-border rounded-xl p-4 min-h-[340px]">
+          <div className="bg-card border border-border rounded-xl p-4 min-h-[160px]">
             <p className="text-xs font-semibold text-foreground">Kelahiran vs Kematian 2024</p>
             <p className="text-[10px] text-muted-foreground mb-2">Vital statistik bulanan kabupaten</p>
             <div className="flex gap-4 mb-3">
               <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Kelahiran</div>
               <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="w-3 h-2.5 rounded-sm bg-rose-500 inline-block" /> Kematian</div>
             </div>
-            <ResponsiveContainer width="100%" height={230}>
+            <ResponsiveContainer width="100%" height={160}>
               <BarChart data={scaledVital}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
                 <XAxis dataKey="month" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
                 <Tooltip content={<ChartTooltip />} />
-                <Bar dataKey="kelahiran" name="Kelahiran" fill="#10b981" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="kematian"  name="Kematian"  fill="#f43f5e" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="kelahiran" name="Kelahiran" fill="#10b981" radius={[3, 3, 0, 0]} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+                <Bar dataKey="kematian"  name="Kematian"  fill="#f43f5e" radius={[3, 3, 0, 0]} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -1422,7 +1515,7 @@ function PopulationAnalytics({
           <div className="bg-card border border-border rounded-xl p-5">
             <p className="text-xs font-semibold text-foreground mb-1">Perbandingan Penduduk per Desa</p>
             <p className="text-[10px] text-muted-foreground mb-3">Distribusi populasi 12 desa Kecamatan Labuhan Haji</p>
-            <ResponsiveContainer width="100%" height={270}>
+            <ResponsiveContainer width="100%" height={hideMapAndFocus ? sidebarChartHeight : 360}>
               <BarChart
                 layout="vertical"
                 data={[...D].sort((a, b) => b.population - a.population)}
@@ -1436,6 +1529,9 @@ function PopulationAnalytics({
                   dataKey="population"
                   name="Penduduk"
                   fill="#0ea5e9"
+                  isAnimationActive={true}
+                  animationDuration={1200}
+                  animationEasing="ease-in-out"
                   shape={(props: any) => {
                     const { x, y, width, height, fill } = props;
                     const circleX = x + width;
@@ -1457,6 +1553,76 @@ function PopulationAnalytics({
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        )}
+
+        {/* Mode Desa: Fasilitas Kesehatan Desa (Khusus di Panel Samping) */}
+        {viewLevel === "desa" && hideMapAndFocus && (
+          <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <p className="text-xs font-semibold text-foreground">Fasilitas Kesehatan Desa</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Posyandu & Faskes</p>
+              </div>
+              <div className="text-right">
+                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{totalPosyandu + totalHealth}</span>
+                <span className="text-xs font-medium text-muted-foreground ml-1">Unit</span>
+                <p className="text-[9px] text-muted-foreground">{(totalPop > 0 ? ((totalPosyandu + totalHealth) / (totalPop / 1000)).toFixed(1) : "0")} unit / 1k jiwa</p>
+              </div>
+            </div>
+
+            {/* Chart Layanan Kesehatan vs Populasi Desa */}
+            <div className="mt-2 pt-2 border-t border-border/50">
+              <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-2">
+                <span className="font-medium text-foreground">Distribusi Layanan Kesehatan per Desa</span>
+                <div className="flex items-center gap-3 text-[9px]">
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Posyandu</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-600 inline-block" /> Faskes</span>
+                </div>
+              </div>
+              <ResponsiveContainer width="100%" height={165}>
+                <BarChart
+                  data={(D && D.length > 0 ? D : activeRows).map((k) => ({
+                    name: k.name.length > 10 ? k.name.slice(0, 9) + "…" : k.name,
+                    fullName: k.name,
+                    posyandu: Number(k.posyandu) || 0,
+                    faskes: Number(k.healthFacility) || 0,
+                    pop: k.population || 0,
+                    ratio: k.population ? (((Number(k.posyandu) + Number(k.healthFacility)) / (k.population / 1000)).toFixed(1)) : 0
+                  }))}
+                  margin={{ top: 5, right: 5, left: -20, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 8, fill: "#888" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        const d = payload[0].payload;
+                        return (
+                          <div className="rounded-lg border border-border bg-card p-2 text-[10px] shadow-md space-y-1">
+                            <p className="font-bold text-foreground">{d.fullName}</p>
+                            <p className="text-muted-foreground">Populasi: <span className="font-semibold text-foreground">{fmt(d.pop)} jiwa</span></p>
+                            <div className="flex items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400">
+                              <span>Posyandu:</span> <span className="font-bold">{d.posyandu} unit</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-3 text-indigo-600 dark:text-indigo-400">
+                              <span>Faskes:</span> <span className="font-bold">{d.faskes} unit</span>
+                            </div>
+                            <p className="text-[9px] text-muted-foreground pt-1 border-t border-border/50">
+                              Rasio: <span className="font-semibold text-foreground">{d.ratio} unit / 1.000 jiwa</span>
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Bar dataKey="posyandu" name="Posyandu" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="faskes" name="Faskes" stackId="a" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         )}
 
@@ -1540,7 +1706,7 @@ function GeografisAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLeve
               <XAxis type="number" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 8.5, fill: "#555" }} axisLine={false} tickLine={false} width={76} />
               <Tooltip formatter={(v: number) => [v.toFixed(2) + " km²", "Luas"]} />
-              <Bar dataKey="area" name="Luas" fill="#10b981" radius={[0, 4, 4, 0]} maxBarSize={11}>
+              <Bar dataKey="area" name="Luas" fill="#10b981" radius={[0, 4, 4, 0]} maxBarSize={11} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out">
                 {byArea.map((_, i) => <Cell key={i} fill={i < 3 ? "#059669" : i < 7 ? "#10b981" : "#6ee7b7"} />)}
               </Bar>
             </BarChart>
@@ -1558,7 +1724,7 @@ function GeografisAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLeve
               <XAxis type="number" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 8.5, fill: "#555" }} axisLine={false} tickLine={false} width={76} />
               <Tooltip formatter={(v: number) => [fmt(v) + " jiwa/km²", "Kepadatan"]} />
-              <Bar dataKey="density" name="Kepadatan" fill="#0ea5e9" radius={[0, 4, 4, 0]} maxBarSize={16}>
+              <Bar dataKey="density" name="Kepadatan" fill="#0ea5e9" radius={[0, 4, 4, 0]} maxBarSize={16} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out">
                 {byDensity.map((_, i) => <Cell key={i} fill={i === 0 ? "#0284c7" : i < 3 ? "#0ea5e9" : "#38bdf8"} />)}
               </Bar>
             </BarChart>
@@ -1578,8 +1744,8 @@ function GeografisAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLeve
               <XAxis dataKey="name" tick={{ fontSize: 8, fill: "#888" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} />
-              <Bar dataKey="area" name="Luas (km²)" fill="#10b981" radius={[3, 3, 0, 0]} maxBarSize={16} />
-              <Bar dataKey="road" name="Jalan (km)" fill="#0ea5e9" radius={[3, 3, 0, 0]} maxBarSize={16} />
+              <Bar dataKey="area" name="Luas (km²)" fill="#10b981" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+              <Bar dataKey="road" name="Jalan (km)" fill="#0ea5e9" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1724,10 +1890,10 @@ function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?
                 <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
                 <Tooltip formatter={(v, name) => ["Rp " + fmt(Number(v)) + " rb", String(name)]} />
                 <Legend wrapperStyle={{ fontSize: 10 }} iconSize={10} />
-                <Line type="monotone" dataKey="RataRata" name="Rata-rata Kab" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
-                <Line type="monotone" dataKey="Selong"   name="Selong"       stroke="#f59e0b" strokeWidth={2}   dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Masbagik" name="Masbagik"     stroke="#10b981" strokeWidth={2}   dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Suralaga" name="Suralaga"     stroke="#8b5cf6" strokeWidth={2}   dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="RataRata" name="Rata-rata Kab" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+                <Line type="monotone" dataKey="Selong"   name="Selong"       stroke="#f59e0b" strokeWidth={2}   dot={{ r: 3 }} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+                <Line type="monotone" dataKey="Masbagik" name="Masbagik"     stroke="#10b981" strokeWidth={2}   dot={{ r: 3 }} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+                <Line type="monotone" dataKey="Suralaga" name="Suralaga"     stroke="#8b5cf6" strokeWidth={2}   dot={{ r: 3 }} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -1791,7 +1957,7 @@ function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?
               <XAxis type="number" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={fmtK} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 8.5, fill: "#555" }} axisLine={false} tickLine={false} width={76} />
               <Tooltip formatter={(v: number) => ["Rp " + fmt(v) + " rb", "PDRB/kapita"]} />
-              <Bar dataKey="pdrb" name="PDRB" fill="#f59e0b" radius={[0, 4, 4, 0]} maxBarSize={16}>
+              <Bar dataKey="pdrb" name="PDRB" fill="#f59e0b" radius={[0, 4, 4, 0]} maxBarSize={16} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out">
                 {byPdrb.map((_, i) => <Cell key={i} fill={i === 0 ? "#d97706" : i < 3 ? "#f59e0b" : "#fcd34d"} />)}
               </Bar>
             </BarChart>
@@ -1812,9 +1978,9 @@ function EkonomiAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?
               <XAxis dataKey="name" tick={{ fontSize: 7.5, fill: "#888" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} />
-              <Bar dataKey="pengangguran" name="Pengangguran" fill="#f43f5e" radius={[3, 3, 0, 0]} maxBarSize={12} />
-              <Bar dataKey="pasar"        name="Pasar x5"    fill="#f59e0b" radius={[3, 3, 0, 0]} maxBarSize={12} />
-              <Bar dataKey="industri"     name="Industri /10" fill="#8b5cf6" radius={[3, 3, 0, 0]} maxBarSize={12} />
+              <Bar dataKey="pengangguran" name="Pengangguran" fill="#f43f5e" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+              <Bar dataKey="pasar"        name="Pasar x5"    fill="#f59e0b" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+              <Bar dataKey="industri"     name="Industri /10" fill="#8b5cf6" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1912,7 +2078,7 @@ function SosialAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?:
                   <XAxis dataKey="yr" tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 10, fill: "#888" }} axisLine={false} tickLine={false} domain={[78, 95]} tickFormatter={(v) => v + "%"} />
                   <Tooltip formatter={(v: number) => [v.toFixed(1) + "%", "Melek Huruf"]} />
-                  <Area type="monotone" dataKey="rate" name="Melek Huruf" stroke="#8b5cf6" strokeWidth={2.5} fill="url(#litG)" dot={{ r: 4, fill: "#8b5cf6" }} />
+                  <Area type="monotone" dataKey="rate" name="Melek Huruf" stroke="#8b5cf6" strokeWidth={2.5} fill="url(#litG)" dot={{ r: 4, fill: "#8b5cf6" }} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
                 </AreaChart>
               </ResponsiveContainer>
             </>
@@ -2009,7 +2175,7 @@ function SosialAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?:
               <XAxis type="number" tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} tickFormatter={(v) => v + "%"} domain={[65, 100]} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 8.5, fill: "#555" }} axisLine={false} tickLine={false} width={76} />
               <Tooltip formatter={(v: number) => [v.toFixed(1) + "%", "APS"]} />
-              <Bar dataKey="aps" name="APS (%)" fill="#8b5cf6" radius={[0, 4, 4, 0]} maxBarSize={16}>
+              <Bar dataKey="aps" name="APS (%)" fill="#8b5cf6" radius={[0, 4, 4, 0]} maxBarSize={16} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out">
                 {byAps.map((_, i) => <Cell key={i} fill={i === 0 ? "#7c3aed" : i < 3 ? "#8b5cf6" : "#a78bfa"} />)}
               </Bar>
             </BarChart>
@@ -2030,9 +2196,9 @@ function SosialAnalytics({ D, viewLevel = "kecamatan" }: { D: any[]; viewLevel?:
               <XAxis dataKey="name" tick={{ fontSize: 8, fill: "#888" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 9, fill: "#888" }} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} />
-              <Bar dataKey="posyandu"       name="Posyandu"    fill="#ec4899" radius={[3, 3, 0, 0]} maxBarSize={12} />
-              <Bar dataKey="healthFacility" name="Puskesmas+"  fill="#f43f5e" radius={[3, 3, 0, 0]} maxBarSize={12} />
-              <Bar dataKey="worshipPlace"   name="Ibadah /3"   fill="#8b5cf6" radius={[3, 3, 0, 0]} maxBarSize={12} />
+              <Bar dataKey="posyandu"       name="Posyandu"    fill="#ec4899" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+              <Bar dataKey="healthFacility" name="Puskesmas+"  fill="#f43f5e" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
+              <Bar dataKey="worshipPlace"   name="Ibadah /3"   fill="#8b5cf6" radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={true} animationDuration={1200} animationEasing="ease-in-out" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -2067,7 +2233,7 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
   const [category, setCategory] = useState<Category>("penduduk");
   const [search, setSearch]     = useState("");
   const [selectedDistrictId, setSelectedDistrictId] = useState<number | null>(null);
-  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("kecamatan");
+  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   
   const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
 
@@ -2683,7 +2849,8 @@ function MapsPage() {
     "all" | "padat" | "jarang"
   >("all");
   const [category, setCategory] = useState<Category>("penduduk");
-  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("kecamatan");
+  const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
+  const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
 
   const handleSelect = useCallback(
     (k: KecamatanRow | DesaRow) => setSelected(k),
@@ -2814,12 +2981,6 @@ function MapsPage() {
                   </select>
                   <ChevronDown size={13} className="absolute right-2.5 text-muted-foreground pointer-events-none" />
                 </div>
-
-                {/* Permasalahan Button */}
-                <button className="px-3 py-1.5 h-[34px] flex items-center gap-1.5 text-[11px] font-medium bg-black text-white border border-black rounded-lg hover:bg-gray-900 hover:text-gray-100 transition-colors shrink-0">
-                  <AlertCircle size={13} />
-                  Permasalahan
-                </button>
               </div>
 
               {/* Analytics Content */}
@@ -2832,11 +2993,13 @@ function MapsPage() {
                     selectedDistrict={selected}
                     onClearFocus={() => setSelected(null)}
                     hideMapAndFocus={true}
+                    viewLevel={viewLevel}
+                    sidebarChartHeight={333}
                   />
                 )}
-                {category === "geografis" && <GeografisAnalytics D={[selected]} />}
-                {category === "ekonomi"   && <EkonomiAnalytics D={[selected]} />}
-                {category === "sosial"    && <SosialAnalytics D={[selected]} />}
+                {category === "geografis" && <GeografisAnalytics D={[selected]} viewLevel={viewLevel} />}
+                {category === "ekonomi"   && <EkonomiAnalytics D={[selected]} viewLevel={viewLevel} />}
+                {category === "sosial"    && <SosialAnalytics D={[selected]} viewLevel={viewLevel} />}
               </div>
             </div>
           ) : (
