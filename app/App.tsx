@@ -138,8 +138,22 @@ export type DesaRow = {
   bpd: number;
   bpr: number;
 };
-const DEFAULT_DESA: DesaRow[] = [];
-export const desaLabuhanHaji: DesaRow[] = [];
+const DEFAULT_DESA: DesaRow[] = [
+  { id: 101, name: "Labuhan Haji", lat: -8.6605, lng: 116.5806, population: 11824, male: 5860, female: 5964, area: 4.86, density: 2433, populationPercentage: 16.99, sexRatio: 98, literacy: 95.2, unemployment: 4.1, households: 3120, schoolCount: 12, healthFacility: 3, posyandu: 8, worshipPlace: 15, roadLength: 18.5, elevation: 12, avgSchooling: 9.8, industry: 24, markets: 2, cooperatives: 5, pdrb: 14500, hamlets: 10, distanceToCapital: 7, sawahPct: 35, aps: 92, growth: 1.5, bpd: 1, bpr: 1 },
+  { id: 102, name: "Tiram", lat: -8.6480, lng: 116.5750, population: 4890, male: 2410, female: 2480, area: 3.12, density: 1567, populationPercentage: 7.03, sexRatio: 97, literacy: 94.1, unemployment: 4.5, households: 1350, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 11.2, elevation: 15, avgSchooling: 9.2, industry: 12, markets: 1, cooperatives: 2, pdrb: 13200, hamlets: 6, distanceToCapital: 8, sawahPct: 40, aps: 90, growth: 1.2, bpd: 0, bpr: 0 },
+  { id: 103, name: "Korleko", lat: -8.6350, lng: 116.5680, population: 7420, male: 3690, female: 3730, area: 5.40, density: 1374, populationPercentage: 10.66, sexRatio: 99, literacy: 94.8, unemployment: 3.8, households: 2100, schoolCount: 8, healthFacility: 2, posyandu: 7, worshipPlace: 11, roadLength: 14.8, elevation: 22, avgSchooling: 9.5, industry: 18, markets: 1, cooperatives: 3, pdrb: 13800, hamlets: 8, distanceToCapital: 9, sawahPct: 45, aps: 91, growth: 1.4, bpd: 1, bpr: 0 },
+  { id: 104, name: "Korleko Selatan", lat: -8.6420, lng: 116.5710, population: 5120, male: 2540, female: 2580, area: 3.80, density: 1347, populationPercentage: 7.36, sexRatio: 98, literacy: 93.9, unemployment: 4.2, households: 1420, schoolCount: 6, healthFacility: 1, posyandu: 5, worshipPlace: 7, roadLength: 10.5, elevation: 18, avgSchooling: 9.0, industry: 14, markets: 0, cooperatives: 2, pdrb: 12900, hamlets: 6, distanceToCapital: 8.5, sawahPct: 42, aps: 89, growth: 1.1, bpd: 0, bpr: 0 },
+  { id: 105, name: "Banjar Sari", lat: -8.6510, lng: 116.5620, population: 6350, male: 3140, female: 3210, area: 4.10, density: 1548, populationPercentage: 9.13, sexRatio: 98, literacy: 95.0, unemployment: 3.9, households: 1780, schoolCount: 7, healthFacility: 2, posyandu: 6, worshipPlace: 10, roadLength: 13.0, elevation: 25, avgSchooling: 9.6, industry: 16, markets: 1, cooperatives: 3, pdrb: 14100, hamlets: 7, distanceToCapital: 7.5, sawahPct: 38, aps: 93, growth: 1.6, bpd: 1, bpr: 0 },
+  { id: 106, name: "Penedagandeng", lat: -8.6580, lng: 116.5510, population: 5980, male: 2950, female: 3030, area: 4.50, density: 1328, populationPercentage: 8.59, sexRatio: 97, literacy: 93.5, unemployment: 4.6, households: 1650, schoolCount: 6, healthFacility: 1, posyandu: 6, worshipPlace: 9, roadLength: 12.4, elevation: 30, avgSchooling: 8.9, industry: 15, markets: 0, cooperatives: 2, pdrb: 12800, hamlets: 7, distanceToCapital: 8, sawahPct: 48, aps: 88, growth: 1.0, bpd: 0, bpr: 0 },
+  { id: 107, name: "Kertasari", lat: -8.6650, lng: 116.5650, population: 5410, male: 2680, female: 2730, area: 3.90, density: 1387, populationPercentage: 7.78, sexRatio: 98, literacy: 94.3, unemployment: 4.0, households: 1490, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 11.8, elevation: 20, avgSchooling: 9.3, industry: 13, markets: 0, cooperatives: 2, pdrb: 13400, hamlets: 6, distanceToCapital: 6.5, sawahPct: 36, aps: 91, growth: 1.3, bpd: 0, bpr: 0 },
+  { id: 108, name: "Tanjung", lat: -8.6720, lng: 116.5780, population: 6780, male: 3360, female: 3420, area: 4.25, density: 1595, populationPercentage: 9.74, sexRatio: 98, literacy: 95.1, unemployment: 3.7, households: 1890, schoolCount: 7, healthFacility: 2, posyandu: 7, worshipPlace: 11, roadLength: 13.6, elevation: 14, avgSchooling: 9.7, industry: 20, markets: 1, cooperatives: 4, pdrb: 14300, hamlets: 8, distanceToCapital: 6, sawahPct: 30, aps: 94, growth: 1.7, bpd: 1, bpr: 0 },
+  { id: 109, name: "Tete Batu", lat: -8.6790, lng: 116.5720, population: 4230, male: 2090, female: 2140, area: 3.10, density: 1364, populationPercentage: 6.08, sexRatio: 98, literacy: 93.8, unemployment: 4.3, households: 1180, schoolCount: 4, healthFacility: 1, posyandu: 4, worshipPlace: 6, roadLength: 9.5, elevation: 16, avgSchooling: 9.1, industry: 10, markets: 0, cooperatives: 1, pdrb: 13000, hamlets: 5, distanceToCapital: 7, sawahPct: 34, aps: 89, growth: 1.1, bpd: 0, bpr: 0 },
+  { id: 110, name: "Labuhan Haji Barat", lat: -8.6630, lng: 116.5720, population: 4950, male: 2450, female: 2500, area: 3.60, density: 1375, populationPercentage: 7.11, sexRatio: 98, literacy: 94.6, unemployment: 4.1, households: 1380, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 10.8, elevation: 15, avgSchooling: 9.4, industry: 12, markets: 0, cooperatives: 2, pdrb: 13600, hamlets: 6, distanceToCapital: 6.8, sawahPct: 32, aps: 92, growth: 1.3, bpd: 0, bpr: 0 },
+  { id: 111, name: "Banjarsari", lat: -8.6530, lng: 116.5590, population: 3820, male: 1890, female: 1930, area: 2.85, density: 1340, populationPercentage: 5.49, sexRatio: 98, literacy: 93.7, unemployment: 4.4, households: 1060, schoolCount: 4, healthFacility: 1, posyandu: 4, worshipPlace: 6, roadLength: 8.9, elevation: 28, avgSchooling: 9.0, industry: 9, markets: 0, cooperatives: 1, pdrb: 12700, hamlets: 5, distanceToCapital: 8.2, sawahPct: 40, aps: 89, growth: 1.0, bpd: 0, bpr: 0 },
+  { id: 112, name: "Tiram Utama", lat: -8.6450, lng: 116.5820, population: 2817, male: 1400, female: 1417, area: 6.09, density: 462, populationPercentage: 4.05, sexRatio: 99, literacy: 94.0, unemployment: 4.2, households: 790, schoolCount: 3, healthFacility: 1, posyandu: 3, worshipPlace: 4, roadLength: 7.5, elevation: 10, avgSchooling: 9.2, industry: 7, markets: 0, cooperatives: 1, pdrb: 13100, hamlets: 4, distanceToCapital: 8.8, sawahPct: 50, aps: 90, growth: 0.9, bpd: 0, bpr: 0 },
+];
+
+export const desaLabuhanHaji: DesaRow[] = [...DEFAULT_DESA];
 
 
 try {
@@ -1415,6 +1429,7 @@ function PopulationAnalytics({
               onClearFocus();
             }}
             height={360}
+            viewLevel={viewLevel}
           />
         )}
 
@@ -2216,17 +2231,20 @@ function PopulationBubbleMap({
   onSelect,
   onClearFocus,
   height = 380,
+  viewLevel = "kecamatan",
 }: {
   selectedId?: number | null;
-  onSelect: (k: KecamatanRow) => void;
+  onSelect: (k: any) => void;
   onClearFocus: () => void;
   height?: number;
+  viewLevel?: "kecamatan" | "desa";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<number, L.Marker>>(new globalThis.Map());
   const hasFitRef = useRef(false);
   const lastSelectedRef = useRef<number | null>(null);
+  const lastViewLevelRef = useRef<"kecamatan" | "desa">(viewLevel);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -2272,7 +2290,8 @@ function PopulationBubbleMap({
     markersRef.current.clear();
 
     const bounds = L.latLngBounds([]);
-    const visible = [...kecamatan].sort((a, b) => a.population - b.population);
+    const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
+    const visible = [...activeDataSrc].sort((a, b) => a.population - b.population);
 
     visible.forEach((k) => {
       const isSelected = selectedId === k.id;
@@ -2293,7 +2312,10 @@ function PopulationBubbleMap({
         popupAnchor: [0, -32],
       });
 
-      const marker = L.marker([k.lat, k.lng], {
+      const lat = k.lat || -8.6605;
+      const lng = k.lng || 116.5806;
+
+      const marker = L.marker([lat, lng], {
         icon: customIcon,
         zIndexOffset: isSelected ? 1000 : 0,
         draggable: true
@@ -2301,7 +2323,9 @@ function PopulationBubbleMap({
 
       marker.on("dragend", (e) => {
         const latlng = e.target.getLatLng();
-        updateKecamatanCoord(k.id, latlng.lat, latlng.lng);
+        if (viewLevel === "kecamatan") {
+          updateKecamatanCoord(k.id, latlng.lat, latlng.lng);
+        }
       });
 
       marker.bindTooltip(
@@ -2315,45 +2339,74 @@ function PopulationBubbleMap({
 
       marker.on("click", () => onSelect(k));
       markersRef.current.set(k.id, marker);
-      bounds.extend([k.lat, k.lng]);
+      bounds.extend([lat, lng]);
     });
 
     const selected = selectedId
-      ? kecamatan.find((k) => k.id === selectedId) ?? null
+      ? activeDataSrc.find((k) => k.id === selectedId) ?? null
       : null;
 
-    if (selected) {
-      map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 12.4), {
+    const viewLevelChanged = lastViewLevelRef.current !== viewLevel;
+    lastViewLevelRef.current = viewLevel;
+
+    // Always reset and re-fit when viewLevel switches
+    if (viewLevelChanged) {
+      hasFitRef.current = false;
+    }
+
+    if (selected && selected.lat && selected.lng) {
+      map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 13), {
         animate: true,
         duration: 0.75,
       });
     } else if (bounds.isValid() && (!hasFitRef.current || lastSelectedRef.current !== null)) {
-      map.fitBounds(bounds.pad(0.18), { animate: true });
+      if (viewLevel === "desa") {
+        map.flyToBounds(bounds.pad(0.25), { animate: true, duration: 0.9, maxZoom: 14 });
+      } else {
+        map.flyToBounds(bounds.pad(0.18), { animate: true, duration: 0.9 });
+      }
       hasFitRef.current = true;
     }
 
     lastSelectedRef.current = selectedId;
-  }, [selectedId, onSelect]);
+  }, [selectedId, onSelect, viewLevel]);
 
+  const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
   const selectedLabel = selectedId
-    ? kecamatan.find((k) => k.id === selectedId)?.name
+    ? activeDataSrc.find((k) => k.id === selectedId)?.name
     : null;
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-border bg-[#eef2f7]">
       <div className="pointer-events-none absolute top-4 left-4 z-[1000] rounded-xl border border-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-sm">
-        <p className="text-xs font-semibold text-foreground">Peta Wilayah Kecamatan</p>
-        <p className="text-[10px] text-muted-foreground">Klik titik biru untuk zoom dan ubah grafik</p>
+        <p className="text-xs font-semibold text-foreground">
+          {viewLevel === "desa" ? "Peta wilayah Labuhan haji" : "Peta Wilayah Kecamatan"}
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          {viewLevel === "desa" ? "Klik titik desa untuk detail dan zoom" : "Klik titik biru untuk zoom dan ubah grafik"}
+        </p>
       </div>
 
       <div className="pointer-events-none absolute top-4 right-4 z-[1000] rounded-xl border border-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-sm">
         <p className="text-[10px] font-semibold text-foreground mb-1">Legenda Penduduk</p>
         <div className="space-y-1 text-[10px] text-muted-foreground">
-          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;70rb</div>
-          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;50rb</div>
-          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;35rb</div>
-          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;20rb</div>
-          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
+          {viewLevel === "desa" ? (
+            <>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;7rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;6rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;5rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;4rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;70rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;50rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;35rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;20rb</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
+            </>
+          )}
         </div>
       </div>
 
@@ -3035,16 +3088,37 @@ export default function App() {
       
       if (desaData && desaData.length > 0) {
         desaLabuhanHaji.length = 0;
-        const mappedDesa = desaData.map(toCamel).map((d: any) => ({
-          ...d,
-          population: Number(d.population || 0),
-          male: Number(d.male || 0),
-          female: Number(d.female || 0),
-          area: Number(d.area || 0),
-          growth: Number(d.growth || 0),
-          literacy: Number(d.literacy || 0),
-          unemployment: Number(d.unemployment || 0),
-          households: Number(d.households || 0),
+        const desaCoordsMap: Record<string, { lat: number; lng: number }> = {
+          "Labuhan Haji": { lat: -8.6605, lng: 116.5806 },
+          "Banjar Sari": { lat: -8.6510, lng: 116.5620 },
+          "Banjarsari": { lat: -8.6510, lng: 116.5620 },
+          "Korleko": { lat: -8.6350, lng: 116.5680 },
+          "Korleko Selatan": { lat: -8.6420, lng: 116.5710 },
+          "Tiram Utama": { lat: -8.6450, lng: 116.5820 },
+          "Tiram": { lat: -8.6480, lng: 116.5750 },
+          "Penedagandeng": { lat: -8.6580, lng: 116.5510 },
+          "Kertasari": { lat: -8.6650, lng: 116.5650 },
+          "Tanjung": { lat: -8.6720, lng: 116.5780 },
+          "Tete Batu": { lat: -8.6790, lng: 116.5720 },
+          "Labuhan Haji Barat": { lat: -8.6630, lng: 116.5720 },
+        };
+
+        const mappedDesa = desaData.map(toCamel).map((d: any, idx: number) => {
+          const known = desaCoordsMap[d.name];
+          const genLat = -8.6605 + ((idx % 4) - 1.5) * 0.012;
+          const genLng = 116.5806 + (Math.floor(idx / 4) - 1.5) * 0.015;
+          return {
+            ...d,
+            lat: Number(d.lat || (known ? known.lat : genLat)),
+            lng: Number(d.lng || (known ? known.lng : genLng)),
+            population: Number(d.population || 0),
+            male: Number(d.male || 0),
+            female: Number(d.female || 0),
+            area: Number(d.area || 0),
+            growth: Number(d.growth || 0),
+            literacy: Number(d.literacy || 0),
+            unemployment: Number(d.unemployment || 0),
+            households: Number(d.households || 0),
           schoolCount: Number(d.schoolCount || 0),
           healthFacility: Number(d.healthFacility || 0),
           posyandu: Number(d.posyandu || 0),
@@ -3064,9 +3138,10 @@ export default function App() {
           bankUmum: Number(d.bankUmum || 0),
           bpr: Number(d.bpr || 0),
           bpd: Number(d.bpd || 0),
-        }));
-        desaLabuhanHaji.push(...mappedDesa);
-      }
+        };
+      });
+      desaLabuhanHaji.push(...mappedDesa);
+    }
       // ─── Fetch tren_penduduk ───
       const { data: trenPendudukData } = await supabase.from('tren_penduduk').select('*').order('id');
       if (trenPendudukData && trenPendudukData.length > 0) {

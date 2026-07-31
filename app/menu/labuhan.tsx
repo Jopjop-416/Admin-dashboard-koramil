@@ -143,6 +143,28 @@ export default function Labuhan() {
     kospin: Number(r.kospin || 0),
   }));
 
+  // Helper to parse Indonesian formatted numbers with units (e.g. "35.069,00 kw", "821,5 ha", "18.000 kw")
+  const parseIndoNumber = (val: any): number => {
+    if (typeof val === 'number') return isNaN(val) ? 0 : val;
+    if (!val) return 0;
+    const str = String(val).trim();
+    const match = str.match(/[\d.,]+/);
+    if (!match) return 0;
+    let numStr = match[0];
+    if (numStr.includes(',')) {
+      numStr = numStr.replace(/\./g, '').replace(',', '.');
+    } else if ((numStr.match(/\./g) || []).length === 1) {
+      const parts = numStr.split('.');
+      if (parts[1].length === 3 && parts[0] !== '0') {
+        numStr = parts[0] + parts[1];
+      }
+    } else if ((numStr.match(/\./g) || []).length > 1) {
+      numStr = numStr.replace(/\./g, '');
+    }
+    const parsed = parseFloat(numStr);
+    return isNaN(parsed) ? 0 : parsed;
+  };
+
   // ─── DYNAMIC AUTOMATED CALCULATIONS FOR TOTALS & FOOTERS ──────────────────
   const totalArea = geografiData.reduce((acc, r) => acc + r.area, 0);
   const totalAreaPct = geografiData.reduce((acc, r) => acc + r.pct, 0);
@@ -151,17 +173,17 @@ export default function Labuhan() {
   const totalRt = dusunData.reduce((acc, r) => acc + r.rt, 0);
 
   const totalSdm = {
-    total: sdmPerangkat.reduce((acc, r) => acc + Number(r.total || 0), 0),
-    male: sdmPerangkat.reduce((acc, r) => acc + Number(r.male || 0), 0),
-    female: sdmPerangkat.reduce((acc, r) => acc + Number(r.female || 0), 0),
-    sma: sdmPerangkat.reduce((acc, r) => acc + Number(r.sma || 0), 0),
-    s1: sdmPerangkat.reduce((acc, r) => acc + Number(r.s1 || 0), 0),
+    total: sdmPerangkat.reduce((acc, r) => acc + parseIndoNumber(r.total), 0),
+    male: sdmPerangkat.reduce((acc, r) => acc + parseIndoNumber(r.male), 0),
+    female: sdmPerangkat.reduce((acc, r) => acc + parseIndoNumber(r.female), 0),
+    sma: sdmPerangkat.reduce((acc, r) => acc + parseIndoNumber(r.sma), 0),
+    s1: sdmPerangkat.reduce((acc, r) => acc + parseIndoNumber(r.s1), 0),
   };
 
   const totalPns = {
-    male: pnsData.reduce((acc, r) => acc + Number(r.male || 0), 0),
-    female: pnsData.reduce((acc, r) => acc + Number(r.female || 0), 0),
-    total: pnsData.reduce((acc, r) => acc + Number(r.total || 0), 0),
+    male: pnsData.reduce((acc, r) => acc + parseIndoNumber(r.male), 0),
+    female: pnsData.reduce((acc, r) => acc + parseIndoNumber(r.female), 0),
+    total: pnsData.reduce((acc, r) => acc + parseIndoNumber(r.total), 0),
   };
 
   const totalPendudukMale = pendudukData.reduce((acc, r) => acc + r.male, 0);
@@ -176,9 +198,9 @@ export default function Labuhan() {
     : 0;
 
   const totalPendidikan = {
-    sekolah: pendidikanData.reduce((acc, r) => acc + Number(r.sekolah || 0), 0),
-    guru: pendidikanData.reduce((acc, r) => acc + Number(r.guru || 0), 0),
-    murid: pendidikanData.reduce((acc, r) => acc + Number(r.murid || 0), 0),
+    sekolah: pendidikanData.reduce((acc, r) => acc + parseIndoNumber(r.sekolah), 0),
+    guru: pendidikanData.reduce((acc, r) => acc + parseIndoNumber(r.guru), 0),
+    murid: pendidikanData.reduce((acc, r) => acc + parseIndoNumber(r.murid), 0),
   };
 
   const totalIbadah = {
@@ -187,12 +209,12 @@ export default function Labuhan() {
   };
 
   const totalPertanianSemusim = {
-    panen: pertanianSemusim.reduce((acc, r) => acc + Number(r.panen || 0), 0),
-    prod: pertanianSemusim.reduce((acc, r) => acc + Number(r.prod || 0), 0),
+    panen: pertanianSemusim.reduce((acc, r) => acc + parseIndoNumber(r.panen), 0),
+    prod: pertanianSemusim.reduce((acc, r) => acc + parseIndoNumber(r.prod), 0),
   };
 
   const totalPertanianTahunan = {
-    prod: pertanianTahunan.reduce((acc, r) => acc + Number(r.prod || 0), 0),
+    prod: pertanianTahunan.reduce((acc, r) => acc + parseIndoNumber(r.prod), 0),
   };
 
   const totalPerbankan = {
@@ -202,13 +224,13 @@ export default function Labuhan() {
   };
 
   const babs = [
-    { id: 1, title: "Geografi & Iklim", icon: <Map size={16} />, desc: "Luas Wilayah, Jarak & Curah Hujan", bg: bg2, iconBg: "bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 backdrop-blur-xs", activeIconBg: "bg-emerald-500 text-white shadow-md shadow-emerald-500/30 border border-emerald-400" },
-    { id: 2, title: "Pemerintahan", icon: <Building2 size={16} />, desc: "Dusun, RT, Kades & PNS Kecamatan", bg: bg7, iconBg: "bg-amber-500/30 text-amber-300 border border-amber-400/40 backdrop-blur-xs", activeIconBg: "bg-amber-500 text-white shadow-md shadow-amber-500/30 border border-amber-400" },
-    { id: 3, title: "Penduduk", icon: <Users size={16} />, desc: "Jumlah Penduduk, Kepadatan & Sex Ratio", bg: bg1, iconBg: "bg-sky-500/30 text-sky-300 border border-sky-400/40 backdrop-blur-xs", activeIconBg: "bg-sky-500 text-white shadow-md shadow-sky-500/30 border border-sky-400" },
-    { id: 4, title: "Sosial", icon: <Heart size={16} />, desc: "Pendidikan, Kesehatan, Agama & Air", bg: bg4, iconBg: "bg-rose-500/30 text-rose-300 border border-rose-400/40 backdrop-blur-xs", activeIconBg: "bg-rose-500 text-white shadow-md shadow-rose-500/30 border border-rose-400" },
-    { id: 5, title: "Pertanian", icon: <Sprout size={16} />, desc: "Panen Sayuran, Buah & Biofarmaka", bg: bg8, iconBg: "bg-lime-500/30 text-lime-300 border border-lime-400/40 backdrop-blur-xs", activeIconBg: "bg-lime-500 text-white shadow-md shadow-lime-500/30 border border-lime-400" },
-    { id: 6, title: "Infrastruktur", icon: <PhoneCall size={16} />, desc: "Jalan, Menara Seluler & Sinyal 4G", bg: bg9, iconBg: "bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 backdrop-blur-xs", activeIconBg: "bg-indigo-500 text-white shadow-md shadow-indigo-500/30 border border-indigo-400" },
-    { id: 7, title: "Ekonomi", icon: <Store size={16} />, desc: "Bank Umum, BPR & Koperasi", bg: bg3, iconBg: "bg-violet-500/30 text-violet-300 border border-violet-400/40 backdrop-blur-xs", activeIconBg: "bg-violet-500 text-white shadow-md shadow-violet-500/30 border border-violet-400" },
+    { id: 1, title: "Geografi & Iklim", desc: "Luas Wilayah, Jarak & Curah Hujan", bg: bg2 },
+    { id: 2, title: "Pemerintahan", desc: "Dusun, RT, Kades & PNS Kecamatan", bg: bg7 },
+    { id: 3, title: "Penduduk", desc: "Jumlah Penduduk, Kepadatan & Sex Ratio", bg: bg1 },
+    { id: 4, title: "Sosial", desc: "Pendidikan, Kesehatan, Agama & Air", bg: bg4 },
+    { id: 5, title: "Pertanian", desc: "Panen Sayuran, Buah & Biofarmaka", bg: bg8 },
+    { id: 6, title: "Infrastruktur", desc: "Jalan, Menara Seluler & Sinyal 4G", bg: bg9 },
+    { id: 7, title: "Ekonomi", desc: "Bank Umum, BPR & Koperasi", bg: bg3 },
   ];
 
   return (
@@ -240,7 +262,7 @@ export default function Labuhan() {
               key={b.id}
               onClick={() => setActiveBab(b.id)}
               className={
-                "relative overflow-hidden p-3 rounded-xl border text-left transition-all flex flex-col justify-between group min-h-[100px] " +
+                "relative overflow-hidden p-3.5 rounded-xl border text-left transition-all flex flex-col justify-end group min-h-[90px] " +
                 (isActive
                   ? "border-primary ring-2 ring-primary shadow-lg text-white"
                   : "border-border text-white hover:border-primary/50")
@@ -257,11 +279,6 @@ export default function Labuhan() {
 
               {/* Content Layer */}
               <div className="relative z-10 w-full">
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${isActive ? b.activeIconBg : b.iconBg}`}>
-                  {b.icon}
-                </div>
-              </div>
-              <div className="relative z-10 w-full mt-2">
                 <p className="text-xs font-bold leading-tight text-white drop-shadow-xs">{b.title}</p>
                 <p className="text-[10px] mt-0.5 line-clamp-1 text-gray-200">{b.desc}</p>
               </div>
@@ -639,8 +656,8 @@ export default function Labuhan() {
                   <tfoot className="bg-muted/60 font-semibold border-t border-border">
                     <tr>
                       <td className="px-4 py-2.5 text-left text-foreground">Total Produksi</td>
-                      <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPertanianSemusim.panen.toLocaleString('id-ID')}</td>
-                      <td className="px-4 py-2.5 text-center font-sans font-bold text-emerald-600 dark:text-emerald-400">{totalPertanianSemusim.prod.toLocaleString('id-ID')}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPertanianSemusim.panen > 0 ? totalPertanianSemusim.panen.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' ha' : '-'}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-emerald-600 dark:text-emerald-400">{totalPertanianSemusim.prod > 0 ? totalPertanianSemusim.prod.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' kw' : '-'}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -671,7 +688,7 @@ export default function Labuhan() {
                   <tfoot className="sticky bottom-0 bg-card z-10 border-t border-border shadow-xs font-semibold">
                     <tr>
                       <td className="px-4 py-2.5 text-left text-foreground bg-card">Total Produksi 2024</td>
-                      <td className="px-4 py-2.5 text-center font-sans font-bold text-amber-600 dark:text-amber-400 bg-card">{totalPertanianTahunan.prod.toLocaleString('id-ID')}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-amber-600 dark:text-amber-400 bg-card">{totalPertanianTahunan.prod > 0 ? totalPertanianTahunan.prod.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' kw' : '-'}</td>
                     </tr>
                   </tfoot>
                 </table>
