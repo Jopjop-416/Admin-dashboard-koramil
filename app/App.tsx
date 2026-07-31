@@ -2616,6 +2616,10 @@ function DataLaporanPage() {
     (s, k) => s + k.villages,
     0,
   );
+  const totalHamlets = kecamatan.reduce(
+    (s, k) => s + k.hamlets,
+    0,
+  );
 
   function exportCSV() {
     const header = [
@@ -2890,7 +2894,7 @@ function DataLaporanPage() {
                   {totalArea.toFixed(2)}
                 </td>
                 <td className="px-3 py-3 font-sans text-muted-foreground">
-                  809
+                  {totalHamlets}
                 </td>
                 <td className="px-3 py-3 font-sans text-muted-foreground">
                   {totalVill}

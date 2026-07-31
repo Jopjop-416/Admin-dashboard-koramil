@@ -143,6 +143,64 @@ export default function Labuhan() {
     kospin: Number(r.kospin || 0),
   }));
 
+  // ─── DYNAMIC AUTOMATED CALCULATIONS FOR TOTALS & FOOTERS ──────────────────
+  const totalArea = geografiData.reduce((acc, r) => acc + r.area, 0);
+  const totalAreaPct = geografiData.reduce((acc, r) => acc + r.pct, 0);
+
+  const totalDusun = dusunData.reduce((acc, r) => acc + r.dusun, 0);
+  const totalRt = dusunData.reduce((acc, r) => acc + r.rt, 0);
+
+  const totalSdm = {
+    total: sdmPerangkat.reduce((acc, r) => acc + Number(r.total || 0), 0),
+    male: sdmPerangkat.reduce((acc, r) => acc + Number(r.male || 0), 0),
+    female: sdmPerangkat.reduce((acc, r) => acc + Number(r.female || 0), 0),
+    sma: sdmPerangkat.reduce((acc, r) => acc + Number(r.sma || 0), 0),
+    s1: sdmPerangkat.reduce((acc, r) => acc + Number(r.s1 || 0), 0),
+  };
+
+  const totalPns = {
+    male: pnsData.reduce((acc, r) => acc + Number(r.male || 0), 0),
+    female: pnsData.reduce((acc, r) => acc + Number(r.female || 0), 0),
+    total: pnsData.reduce((acc, r) => acc + Number(r.total || 0), 0),
+  };
+
+  const totalPendudukMale = pendudukData.reduce((acc, r) => acc + r.male, 0);
+  const totalPendudukFemale = pendudukData.reduce((acc, r) => acc + r.female, 0);
+  const totalPendudukTotal = pendudukData.reduce((acc, r) => acc + r.total, 0);
+  const totalPendudukPct = pendudukData.reduce((acc, r) => acc + r.pct, 0);
+  const avgDensity = totalArea > 0 
+    ? Math.round(totalPendudukTotal / totalArea)
+    : (pendudukData.length > 0 ? Math.round(pendudukData.reduce((acc, r) => acc + r.density, 0) / pendudukData.length) : 0);
+  const overallSexRatio = totalPendudukFemale > 0 
+    ? Math.round((totalPendudukMale / totalPendudukFemale) * 100)
+    : 0;
+
+  const totalPendidikan = {
+    sekolah: pendidikanData.reduce((acc, r) => acc + Number(r.sekolah || 0), 0),
+    guru: pendidikanData.reduce((acc, r) => acc + Number(r.guru || 0), 0),
+    murid: pendidikanData.reduce((acc, r) => acc + Number(r.murid || 0), 0),
+  };
+
+  const totalIbadah = {
+    masjid: ibadahData.reduce((acc, r) => acc + r.masjid, 0),
+    musala: ibadahData.reduce((acc, r) => acc + r.musala, 0),
+  };
+
+  const totalPertanianSemusim = {
+    panen: pertanianSemusim.reduce((acc, r) => acc + Number(r.panen || 0), 0),
+    prod: pertanianSemusim.reduce((acc, r) => acc + Number(r.prod || 0), 0),
+  };
+
+  const totalPertanianTahunan = {
+    prod: pertanianTahunan.reduce((acc, r) => acc + Number(r.prod || 0), 0),
+  };
+
+  const totalPerbankan = {
+    bankUmum: perbankanData.reduce((acc, r) => acc + r.bankUmum, 0),
+    bpr: perbankanData.reduce((acc, r) => acc + r.bpr, 0),
+    kospin: perbankanData.reduce((acc, r) => acc + r.kospin, 0),
+  };
+
   const babs = [
     { id: 1, title: "Geografi & Iklim", icon: <Map size={16} />, desc: "Luas Wilayah, Jarak & Curah Hujan", bg: bg2, iconBg: "bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 backdrop-blur-xs", activeIconBg: "bg-emerald-500 text-white shadow-md shadow-emerald-500/30 border border-emerald-400" },
     { id: 2, title: "Pemerintahan", icon: <Building2 size={16} />, desc: "Dusun, RT, Kades & PNS Kecamatan", bg: bg7, iconBg: "bg-amber-500/30 text-amber-300 border border-amber-400/40 backdrop-blur-xs", activeIconBg: "bg-amber-500 text-white shadow-md shadow-amber-500/30 border border-amber-400" },
@@ -217,36 +275,35 @@ export default function Labuhan() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 1.1.1 */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Luas Daerah Menurut Desa/Kelurahan</h3>
-                
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="border-b border-border">
+                  <thead className="border-b border-border bg-muted/40">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Luas (km²)</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">% Wilayah</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground w-12">No</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Luas (km²)</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">% Wilayah</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {geografiData.map((r, i) => (
-                      <tr key={r.id} className="hover:bg-secondary/30">
-                        <td className="px-3 py-2 font-sans text-muted-foreground">{i + 1}</td>
-                        <td className="px-3 py-2 font-medium">{r.name}</td>
-                        <td className="px-3 py-2 text-right font-sans">{r.area.toFixed(2)}</td>
-                        <td className="px-3 py-2 text-right font-sans">{r.pct.toFixed(2)}%</td>
+                      <tr key={r.id} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-center font-sans text-muted-foreground">{i + 1}</td>
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.name}</td>
+                        <td className="px-4 py-2.5 text-center font-sans">{r.area.toFixed(2)}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-medium text-emerald-600 dark:text-emerald-400">{r.pct.toFixed(2)}%</td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-secondary/70 font-semibold border-t border-border">
+                  <tfoot className="bg-muted/60 font-semibold border-t border-border">
                     <tr>
-                      <td colSpan={2} className="px-7 py-2">Kecamatan Labuhan Haji</td>
-                      <td className="px-3 py-2 text-right font-sans">49,57 km²</td>
-                      <td className="px-3 py-2 text-right font-sans">100%</td>
+                      <td colSpan={2} className="px-4 py-2.5 text-left text-foreground">Kecamatan Labuhan Haji</td>
+                      <td className="px-4 py-2.5 text-center font-sans">{totalArea > 0 ? totalArea.toFixed(2).replace('.', ',') + ' km²' : '0 km²'}</td>
+                      <td className="px-4 py-2.5 text-center font-sans text-emerald-600 dark:text-emerald-400">{Math.round(totalAreaPct)}%</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -254,27 +311,27 @@ export default function Labuhan() {
             </div>
 
             {/* Tabel 1.1.2 */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Jarak ke Ibukota Kecamatan & Kabupaten (km)</h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="border-b border-border">
+                  <thead className="border-b border-border bg-muted/40">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Ke Kec (km)</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Ke Kab (km)</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground w-12">No</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Ke Kec (km)</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Ke Kab (km)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {geografiData.map((r, i) => (
-                      <tr key={r.id} className="hover:bg-secondary/30">
-                        <td className="px-3 py-2 font-sans text-muted-foreground">{i + 1}</td>
-                        <td className="px-3 py-2 font-medium">{r.name}</td>
-                        <td className="px-3 py-2 text-right font-sans">{r.distKec} km</td>
-                        <td className="px-3 py-2 text-right font-sans">{r.distKab} km</td>
+                      <tr key={r.id} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-center font-sans text-muted-foreground">{i + 1}</td>
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.name}</td>
+                        <td className="px-4 py-2.5 text-center font-sans">{r.distKec} km</td>
+                        <td className="px-4 py-2.5 text-center font-sans">{r.distKab} km</td>
                       </tr>
                     ))}
                   </tbody>
@@ -284,7 +341,7 @@ export default function Labuhan() {
           </div>
 
           {/* Tabel 1.2.1 Grafik & Tabel Iklim */}
-          <div className="bg-card border border-border rounded-xl p-4">
+          <div className="bg-card border border-border rounded-xl p-4 shadow-xs">
             <h3 className="text-sm font-semibold text-foreground mb-1">Pengamatan Curah Hujan Bulanan</h3>
             <p className="text-xs text-muted-foreground mb-4">Stasiun Pengamatan Labuhan Haji</p>
             <ResponsiveContainer width="100%" height={220}>
@@ -305,36 +362,35 @@ export default function Labuhan() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 2.1.1 */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Jumlah Dusun & RT Menurut Desa</h3>
-             
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="border-b border-border">
+                  <thead className="border-b border-border bg-muted/40">
                     <tr>
-                      <th className="px-4 py-2.5 text-left font-semibold text-muted-foreground w-12">No</th>
-                      <th className="px-4 py-2.5 text-left font-semibold text-muted-foreground">Desa / Kelurahan</th>
-                      <th className="px-4 py-2.5 text-right font-semibold text-muted-foreground">Jumlah Dusun</th>
-                      <th className="px-4 py-2.5 text-right font-semibold text-muted-foreground">Jumlah RT</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground w-12">No</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Desa / Kelurahan</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Jumlah Dusun</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Jumlah RT</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {dusunData.map((r, i) => (
-                      <tr key={r.id} className="hover:bg-secondary/30">
-                        <td className="px-4 py-2.5 font-sans text-muted-foreground">{i + 1}</td>
-                        <td className="px-4 py-2.5 font-medium text-foreground">{r.name}</td>
-                        <td className="px-4 py-2.5 text-right font-sans">{r.dusun}</td>
-                        <td className="px-4 py-2.5 text-right font-sans">{r.rt}</td>
+                      <tr key={r.id} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-center font-sans text-muted-foreground">{i + 1}</td>
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.name}</td>
+                        <td className="px-4 py-2.5 text-center font-sans">{r.dusun}</td>
+                        <td className="px-4 py-2.5 text-center font-sans">{r.rt}</td>
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-secondary/70 font-semibold border-t border-border">
+                  <tfoot className="bg-muted/60 font-semibold border-t border-border">
                     <tr>
-                      <td colSpan={2} className="px-7 py-2.5">Kecamatan Labuhan Haji</td>
-                      <td className="px-4 py-2.5 text-right font-sans">91 Dusun</td>
-                      <td className="px-4 py-2.5 text-right font-sans">285 RT</td>
+                      <td colSpan={2} className="px-4 py-2.5 text-left text-foreground">Kecamatan Labuhan Haji</td>
+                      <td className="px-4 py-2.5 text-center font-sans">{totalDusun} Dusun</td>
+                      <td className="px-4 py-2.5 text-center font-sans">{totalRt} RT</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -343,64 +399,80 @@ export default function Labuhan() {
 
             {/* Tabel 2.2.1, 2.2.2 & 2.2.3 SDM */}
             <div className="space-y-5">
-              <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="p-4 border-b border-border">
+              <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+                <div className="p-4 border-b border-border bg-muted/20">
                   <h3 className="text-sm font-semibold text-foreground">Profil Kades & Sekdes</h3>
-               
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="border-b border-border">
+                    <thead className="border-b border-border bg-muted/40">
                       <tr>
-                        <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Jabatan</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Total</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Laki-Laki</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Perempuan</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">SMA</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">S1</th>
+                        <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Jabatan</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Total</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Laki-Laki</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Perempuan</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">SMA</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">S1</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/50">
+                    <tbody className="divide-y divide-border/40">
                       {sdmPerangkat.map((r, i) => (
-                        <tr key={i} className="hover:bg-secondary/30">
-                          <td className="px-3 py-2 font-medium">{r.jab}</td>
-                          <td className="px-3 py-2 text-center font-sans font-semibold">{r.total}</td>
-                          <td className="px-3 py-2 text-center font-sans text-blue-600">{r.male}</td>
-                          <td className="px-3 py-2 text-center font-sans text-rose-500">{r.female}</td>
-                          <td className="px-3 py-2 text-center font-sans">{r.sma}</td>
-                          <td className="px-3 py-2 text-center font-sans">{r.s1}</td>
+                        <tr key={i} className="hover:bg-secondary/40 transition-colors">
+                          <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.jab}</td>
+                          <td className="px-4 py-2.5 text-center font-sans font-semibold">{r.total}</td>
+                          <td className="px-4 py-2.5 text-center font-sans text-blue-600 dark:text-blue-400">{r.male}</td>
+                          <td className="px-4 py-2.5 text-center font-sans text-rose-500 dark:text-rose-400">{r.female}</td>
+                          <td className="px-4 py-2.5 text-center font-sans">{r.sma}</td>
+                          <td className="px-4 py-2.5 text-center font-sans">{r.s1}</td>
                         </tr>
                       ))}
                     </tbody>
+                    <tfoot className="bg-muted/60 font-semibold border-t border-border">
+                      <tr>
+                        <td className="px-4 py-2.5 text-left text-foreground">Total Perangkat</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold">{totalSdm.total}</td>
+                        <td className="px-4 py-2.5 text-center font-sans text-blue-600 dark:text-blue-400 font-bold">{totalSdm.male}</td>
+                        <td className="px-4 py-2.5 text-center font-sans text-rose-500 dark:text-rose-400 font-bold">{totalSdm.female}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold">{totalSdm.sma}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold">{totalSdm.s1}</td>
+                      </tr>
+                    </tfoot>
                   </table>
                 </div>
               </div>
 
-              <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="p-4 border-b border-border">
+              <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+                <div className="p-4 border-b border-border bg-muted/20">
                   <h3 className="text-sm font-semibold text-foreground">PNS Kantor Kecamatan</h3>
-                  
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="border-b border-border">
+                    <thead className="border-b border-border bg-muted/40">
                       <tr>
-                        <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Pendidikan</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Laki-Laki</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Perempuan</th>
-                        <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Total</th>
+                        <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Pendidikan</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Laki-Laki</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Perempuan</th>
+                        <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Total</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/50">
+                    <tbody className="divide-y divide-border/40">
                       {pnsData.map((r, i) => (
-                        <tr key={i} className="hover:bg-secondary/30">
-                          <td className="px-3 py-2 font-medium">{r.edu}</td>
-                          <td className="px-3 py-2 text-center font-sans text-blue-600">{r.male}</td>
-                          <td className="px-3 py-2 text-center font-sans text-rose-500">{r.female}</td>
-                          <td className="px-3 py-2 text-center font-sans font-bold">{r.total}</td>
+                        <tr key={i} className="hover:bg-secondary/40 transition-colors">
+                          <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.edu}</td>
+                          <td className="px-4 py-2.5 text-center font-sans text-blue-600 dark:text-blue-400">{r.male}</td>
+                          <td className="px-4 py-2.5 text-center font-sans text-rose-500 dark:text-rose-400">{r.female}</td>
+                          <td className="px-4 py-2.5 text-center font-sans font-bold">{r.total}</td>
                         </tr>
                       ))}
                     </tbody>
+                    <tfoot className="bg-muted/60 font-semibold border-t border-border">
+                      <tr>
+                        <td className="px-4 py-2.5 text-left text-foreground">Total PNS</td>
+                        <td className="px-4 py-2.5 text-center font-sans text-blue-600 dark:text-blue-400 font-bold">{totalPns.male}</td>
+                        <td className="px-4 py-2.5 text-center font-sans text-rose-500 dark:text-rose-400 font-bold">{totalPns.female}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPns.total}</td>
+                      </tr>
+                    </tfoot>
                   </table>
                 </div>
               </div>
@@ -411,47 +483,47 @@ export default function Labuhan() {
 
       {/* ────────────────── BAB 3: PENDUDUK ────────────────── */}
       {activeBab === 3 && (
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-border">
+        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+          <div className="p-4 border-b border-border bg-muted/20">
             <h3 className="text-sm font-semibold text-foreground">Penduduk, Kepadatan & Rasio Jenis Kelamin</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="border-b border-border">
+              <thead className="border-b border-border bg-muted/40">
                 <tr>
-                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
-                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
-                  <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Laki-Laki</th>
-                  <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Perempuan</th>
-                  <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Total Jiwa</th>
-                  <th className="px-3 py-2 text-right font-semibold text-muted-foreground">% Total</th>
-                  <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Kepadatan/km²</th>
-                  <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Sex Ratio</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground w-10">No</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground">Laki-Laki</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground">Perempuan</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground">Total Jiwa</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground">% Total</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground">Kepadatan/km²</th>
+                  <th className="px-3 py-3 text-center font-semibold text-muted-foreground">Sex Ratio</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border/40">
                 {pendudukData.map((r, i) => (
-                  <tr key={r.id} className="hover:bg-secondary/30">
-                    <td className="px-3 py-2 font-sans text-muted-foreground">{i + 1}</td>
-                    <td className="px-3 py-2 font-semibold text-foreground">{r.name}</td>
-                    <td className="px-3 py-2 text-right font-sans">{r.male.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right font-sans">{r.female.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right font-sans font-bold text-primary">{r.total.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right font-sans">{r.pct.toFixed(2)}%</td>
-                    <td className="px-3 py-2 text-right font-sans">{r.density.toLocaleString()}</td>
-                    <td className="px-3 py-2 text-right font-sans">{r.sexRatio}</td>
+                  <tr key={r.id} className="hover:bg-secondary/40 transition-colors">
+                    <td className="px-3 py-2.5 text-center font-sans text-muted-foreground">{i + 1}</td>
+                    <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.name}</td>
+                    <td className="px-3 py-2.5 text-center font-sans">{r.male.toLocaleString()}</td>
+                    <td className="px-3 py-2.5 text-center font-sans">{r.female.toLocaleString()}</td>
+                    <td className="px-3 py-2.5 text-center font-sans font-bold text-primary">{r.total.toLocaleString()}</td>
+                    <td className="px-3 py-2.5 text-center font-sans">{r.pct.toFixed(2)}%</td>
+                    <td className="px-3 py-2.5 text-center font-sans">{r.density.toLocaleString()}</td>
+                    <td className="px-3 py-2.5 text-center font-sans">{r.sexRatio}</td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-secondary/70 font-semibold border-t border-border">
+              <tfoot className="bg-muted/60 font-semibold border-t border-border">
                 <tr>
-                  <td colSpan={2} className="px-7 py-2">Kecamatan Labuhan Haji</td>
-                  <td className="px-3 py-2 text-right font-sans">34.534</td>
-                  <td className="px-3 py-2 text-right font-sans">35.053</td>
-                  <td className="px-3 py-2 text-right font-sans font-bold">69.587</td>
-                  <td className="px-3 py-2 text-right font-sans">100%</td>
-                  <td className="px-3 py-2 text-right font-sans">1.404</td>
-                  <td className="px-3 py-2 text-right font-sans">99</td>
+                  <td colSpan={2} className="px-4 py-2.5 text-left text-foreground">Kecamatan Labuhan Haji</td>
+                  <td className="px-3 py-2.5 text-center font-sans">{totalPendudukMale.toLocaleString('id-ID')}</td>
+                  <td className="px-3 py-2.5 text-center font-sans">{totalPendudukFemale.toLocaleString('id-ID')}</td>
+                  <td className="px-3 py-2.5 text-center font-sans font-bold">{totalPendudukTotal.toLocaleString('id-ID')}</td>
+                  <td className="px-3 py-2.5 text-center font-sans">{Math.round(totalPendudukPct)}%</td>
+                  <td className="px-3 py-2.5 text-center font-sans">{avgDensity.toLocaleString('id-ID')}</td>
+                  <td className="px-3 py-2.5 text-center font-sans">{overallSexRatio}</td>
                 </tr>
               </tfoot>
             </table>
@@ -464,58 +536,72 @@ export default function Labuhan() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 4.1.2 - 4.1.4 Pendidikan */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Rekap Pendidikan</h3>
-                
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="border-b border-border">
+                  <thead className="border-b border-border bg-muted/40">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Tingkat</th>
-                      <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Jumlah Sekolah</th>
-                      <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Jumlah Guru</th>
-                      <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Jumlah Murid</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Tingkat</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Jumlah Sekolah</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Jumlah Guru</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Jumlah Murid</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {pendidikanData.map((r, i) => (
-                      <tr key={i} className="hover:bg-secondary/30">
-                        <td className="px-3 py-2 font-medium">{r.level}</td>
-                        <td className="px-3 py-2 text-center font-sans font-semibold text-sky-600">{r.sekolah}</td>
-                        <td className="px-3 py-2 text-center font-sans text-purple-600">{r.guru.toLocaleString()}</td>
-                        <td className="px-3 py-2 text-center font-sans font-bold text-emerald-600">{r.murid.toLocaleString()}</td>
+                      <tr key={i} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.level}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-semibold text-sky-600 dark:text-sky-400">{r.sekolah}</td>
+                        <td className="px-4 py-2.5 text-center font-sans text-purple-600 dark:text-purple-400">{r.guru.toLocaleString()}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold text-emerald-600 dark:text-emerald-400">{r.murid.toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot className="bg-muted/60 font-semibold border-t border-border">
+                    <tr>
+                      <td className="px-4 py-2.5 text-left text-foreground">Total Kecamatan</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-sky-600 dark:text-sky-400">{totalPendidikan.sekolah}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-purple-600 dark:text-purple-400">{totalPendidikan.guru.toLocaleString('id-ID')}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-emerald-600 dark:text-emerald-400">{totalPendidikan.murid.toLocaleString('id-ID')}</td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             </div>
 
             {/* Tabel 4.4.1 Peribadatan */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Tempat Peribadatan Menurut Desa</h3>
               </div>
-              <div className="overflow-x-auto max-h-[260px]">
-                <table className="w-full text-xs">
-                  <thead className="border-b border-border sticky top-0">
+              <div className="overflow-y-auto max-h-[280px]">
+                <table className="w-full text-xs border-collapse">
+                  <thead className="sticky top-0 bg-card z-10 border-b border-border shadow-xs">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Masjid</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Musala</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground bg-card">Desa/Kelurahan</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground bg-card">Masjid</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground bg-card">Musala</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {ibadahData.map((r, i) => (
-                      <tr key={i} className="hover:bg-secondary/30">
-                        <td className="px-3 py-2 font-medium">{r.name}</td>
-                        <td className="px-3 py-2 text-right font-sans font-semibold text-amber-600">{r.masjid}</td>
-                        <td className="px-3 py-2 text-right font-sans font-semibold text-orange-500">{r.musala}</td>
+                      <tr key={i} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.name}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-semibold text-amber-600 dark:text-amber-400">{r.masjid}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-semibold text-orange-500 dark:text-orange-400">{r.musala}</td>
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot className="sticky bottom-0 bg-card z-10 border-t border-border shadow-xs font-semibold">
+                    <tr>
+                      <td className="px-4 py-2.5 text-left text-foreground bg-card">Total Kecamatan</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-amber-600 dark:text-amber-400 bg-card">{totalIbadah.masjid}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-orange-500 dark:text-orange-400 bg-card">{totalIbadah.musala}</td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             </div>
@@ -528,55 +614,66 @@ export default function Labuhan() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 5.1 & 5.2 */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Sayuran & Buah Semusim</h3>
-                
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="border-b border-border">
+                  <thead className="border-b border-border bg-muted/40">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Jenis Tanaman</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Luas Panen</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Produksi (Kuintal)</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Jenis Tanaman</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Luas Panen</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Produksi (Kuintal)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {pertanianSemusim.map((r, i) => (
-                      <tr key={i} className="hover:bg-secondary/30">
-                        <td className="px-3 py-2 font-semibold text-foreground">{r.crop}</td>
-                        <td className="px-3 py-2 text-right font-sans">{r.panen}</td>
-                        <td className="px-3 py-2 text-right font-sans font-bold text-emerald-600">{r.prod}</td>
+                      <tr key={i} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.crop}</td>
+                        <td className="px-4 py-2.5 text-center font-sans">{r.panen}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold text-emerald-600 dark:text-emerald-400">{r.prod}</td>
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot className="bg-muted/60 font-semibold border-t border-border">
+                    <tr>
+                      <td className="px-4 py-2.5 text-left text-foreground">Total Produksi</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPertanianSemusim.panen.toLocaleString('id-ID')}</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-emerald-600 dark:text-emerald-400">{totalPertanianSemusim.prod.toLocaleString('id-ID')}</td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             </div>
 
             {/* Tabel 5.7 Tahunan */}
-            <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border">
+            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+              <div className="p-4 border-b border-border bg-muted/20">
                 <h3 className="text-sm font-semibold text-foreground">Produksi Buah & Sayuran</h3>
-               
               </div>
-              <div className="overflow-x-auto max-h-[250px]">
-                <table className="w-full text-xs">
-                  <thead className="border-b border-border sticky top-0">
+              <div className="overflow-y-auto max-h-[280px]">
+                <table className="w-full text-xs border-collapse">
+                  <thead className="sticky top-0 bg-card z-10 border-b border-border shadow-xs">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Jenis Tanaman</th>
-                      <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Produksi 2024</th>
+                      <th className="px-4 py-3 text-left font-semibold text-muted-foreground bg-card">Jenis Tanaman</th>
+                      <th className="px-4 py-3 text-center font-semibold text-muted-foreground bg-card">Produksi 2024</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/50">
+                  <tbody className="divide-y divide-border/40">
                     {pertanianTahunan.map((r, i) => (
-                      <tr key={i} className="hover:bg-secondary/30">
-                        <td className="px-3 py-2 font-semibold text-foreground">{r.crop}</td>
-                        <td className="px-3 py-2 text-right font-sans font-bold text-amber-600">{r.prod}</td>
+                      <tr key={i} className="hover:bg-secondary/40 transition-colors">
+                        <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.crop}</td>
+                        <td className="px-4 py-2.5 text-center font-sans font-bold text-amber-600 dark:text-amber-400">{r.prod}</td>
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot className="sticky bottom-0 bg-card z-10 border-t border-border shadow-xs font-semibold">
+                    <tr>
+                      <td className="px-4 py-2.5 text-left text-foreground bg-card">Total Produksi 2024</td>
+                      <td className="px-4 py-2.5 text-center font-sans font-bold text-amber-600 dark:text-amber-400 bg-card">{totalPertanianTahunan.prod.toLocaleString('id-ID')}</td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             </div>
@@ -586,7 +683,7 @@ export default function Labuhan() {
 
       {/* ────────────────── BAB 6: TRANSPORTASI & SINYAL ────────────────── */}
       {activeBab === 6 && (
-        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+        <div className="bg-card border border-border rounded-xl p-5 space-y-4 shadow-xs">
           <h3 className="text-sm font-semibold text-foreground">Pariwisata, Transportasi & Komunikasi</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {komunikasiInfo.map((item, idx) => (
@@ -606,33 +703,40 @@ export default function Labuhan() {
 
       {/* ────────────────── BAB 7: PERBANKAN & KOPERASI ────────────────── */}
       {activeBab === 7 && (
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-border">
+        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+          <div className="p-4 border-b border-border bg-muted/20">
             <h3 className="text-sm font-semibold text-foreground">Lembaga Keuangan & Koperasi Menurut Desa</h3>
-            
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="border-b border-border">
+              <thead className="border-b border-border bg-muted/40">
                 <tr>
-                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
-                  <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
-                  <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Bank Umum</th>
-                  <th className="px-3 py-2 text-center font-semibold text-muted-foreground">BPR</th>
-                  <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Koperasi Simpan Pinjam</th>
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground w-12">No</th>
+                  <th className="px-4 py-3 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Bank Umum</th>
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground">BPR</th>
+                  <th className="px-4 py-3 text-center font-semibold text-muted-foreground">Koperasi Simpan Pinjam</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/50">
+              <tbody className="divide-y divide-border/40">
                 {perbankanData.map((r, i) => (
-                  <tr key={r.id} className="hover:bg-secondary/30">
-                    <td className="px-3 py-2 font-sans text-muted-foreground">{i + 1}</td>
-                    <td className="px-3 py-2 font-semibold text-foreground">{r.name}</td>
-                    <td className="px-3 py-2 text-center font-sans">{r.bankUmum}</td>
-                    <td className="px-3 py-2 text-center font-sans">{r.bpr}</td>
-                    <td className="px-3 py-2 text-center font-sans">{r.kospin}</td>
+                  <tr key={r.id} className="hover:bg-secondary/40 transition-colors">
+                    <td className="px-4 py-2.5 text-center font-sans text-muted-foreground">{i + 1}</td>
+                    <td className="px-4 py-2.5 text-left font-medium text-foreground">{r.name}</td>
+                    <td className="px-4 py-2.5 text-center font-sans">{r.bankUmum}</td>
+                    <td className="px-4 py-2.5 text-center font-sans">{r.bpr}</td>
+                    <td className="px-4 py-2.5 text-center font-sans">{r.kospin}</td>
                   </tr>
                 ))}
               </tbody>
+              <tfoot className="bg-muted/60 font-semibold border-t border-border">
+                <tr>
+                  <td colSpan={2} className="px-4 py-2.5 text-left text-foreground">Kecamatan Labuhan Haji</td>
+                  <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPerbankan.bankUmum}</td>
+                  <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPerbankan.bpr}</td>
+                  <td className="px-4 py-2.5 text-center font-sans font-bold">{totalPerbankan.kospin}</td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>
