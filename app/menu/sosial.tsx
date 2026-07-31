@@ -13,9 +13,10 @@ export default function Sosial() {
   const filtered = [...dataSrc]
     .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
-      const va = (a as any)[sortKey] as number;
-      const vb = (b as any)[sortKey] as number;
-      return sortDir === "asc" ? va - vb : vb - va;
+      const va = (a as any)[sortKey];
+      const vb = (b as any)[sortKey];
+      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
+      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
     });
 
   const firstMetric = viewLevel === "kecamatan"
@@ -28,7 +29,7 @@ export default function Sosial() {
 
   const thirdMetric = viewLevel === "kecamatan"
     ? kecamatan.reduce((s, k) => s + k.healthFacility, 0)
-    : "-";
+    : desaLabuhanHaji.reduce((s, k) => s + (Number(k.posyandu) || 0), 0);
 
   function toggleSort(key: string) {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -131,7 +132,7 @@ export default function Sosial() {
           </div>
           <div>
             <p className="text-lg font-semibold font-sans text-foreground">{thirdMetric}</p>
-            <p className="text-[10px] text-muted-foreground">{viewLevel === "kecamatan" ? "Total Fasilitas Kesehatan" : "-"}</p>
+            <p className="text-[10px] text-muted-foreground">{viewLevel === "kecamatan" ? "Total Fasilitas Kesehatan" : "Total Posyandu Desa"}</p>
           </div>
         </div>
       </div>

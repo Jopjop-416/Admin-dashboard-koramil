@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Search, Filter, Download, Briefcase, Store, Factory } from "lucide-react";
-import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK } from "../App";
+import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt } from "../App";
 
 export default function Ekonomi() {
   const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
@@ -13,9 +13,10 @@ export default function Ekonomi() {
   const filtered = [...dataSrc]
     .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
-      const va = (a as any)[sortKey] as number;
-      const vb = (b as any)[sortKey] as number;
-      return sortDir === "asc" ? va - vb : vb - va;
+      const va = (a as any)[sortKey];
+      const vb = (b as any)[sortKey];
+      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
+      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
     });
 
   const firstMetric = viewLevel === "kecamatan" 

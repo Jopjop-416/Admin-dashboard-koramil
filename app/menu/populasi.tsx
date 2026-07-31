@@ -13,16 +13,17 @@ export default function Populasi() {
   const filtered = [...dataSrc]
     .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
-      const va = (a as any)[sortKey] as number;
-      const vb = (b as any)[sortKey] as number;
-      return sortDir === "asc" ? va - vb : vb - va;
+      const va = (a as any)[sortKey];
+      const vb = (b as any)[sortKey];
+      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
+      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
     });
 
   const totalPop = dataSrc.reduce((s, k) => s + k.population, 0);
   const avgDensity = Math.round(dataSrc.reduce((s, k) => s + k.density, 0) / dataSrc.length);
   const thirdMetric = viewLevel === "kecamatan" 
     ? (kecamatan.reduce((s, k) => s + k.growth, 0) / kecamatan.length).toFixed(1) + "%"
-    : (desaLabuhanHaji.reduce((s, k) => s + k.sexRatio, 0) / desaLabuhanHaji.length).toFixed(0);
+    : (desaLabuhanHaji.reduce((s, k) => s + (Number((k as any).sexRatio) || (k.female > 0 ? Math.round((k.male / k.female) * 100) : 100)), 0) / (desaLabuhanHaji.length || 1)).toFixed(0);
 
   function toggleSort(key: string) {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -76,9 +77,9 @@ export default function Populasi() {
     { key: "population", label: "Jumlah", fmt: (k: DesaRow) => fmt(k.population) },
     { key: "male", label: "Laki-Laki", fmt: (k: DesaRow) => fmt(k.male) },
     { key: "female", label: "Perempuan", fmt: (k: DesaRow) => fmt(k.female) },
-    { key: "populationPercentage", label: "Persentase (%)", fmt: (k: DesaRow) => k.populationPercentage.toFixed(2) + "%" },
+    { key: "populationPercentage", label: "Persentase (%)", fmt: (k: DesaRow) => (Number((k as any).populationPercentage) || 0).toFixed(2) + "%" },
     { key: "density", label: "Kepadatan/km²", fmt: (k: DesaRow) => fmt(k.density) },
-    { key: "sexRatio", label: "Rasio J. Kelamin", fmt: (k: DesaRow) => String(k.sexRatio) },
+    { key: "sexRatio", label: "Rasio J. Kelamin", fmt: (k: DesaRow) => String((k as any).sexRatio ?? (k.female > 0 ? Math.round((k.male / k.female) * 100) : 100)) },
   ];
 
   const cols = viewLevel === "kecamatan" ? colsKecamatan : colsDesa;
@@ -92,7 +93,7 @@ export default function Populasi() {
             key={level}
             onClick={() => {
               setViewLevel(level);
-              setSortKey(level === "kecamatan" ? "population" : "population");
+              setSortKey("population");
               setSearch("");
             }}
             className={"text-xs px-3.5 py-1.5 rounded-lg font-medium transition-all capitalize " + (viewLevel === level ? "bg-black text-white shadow-sm" : "text-muted-foreground hover:text-foreground")}

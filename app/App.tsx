@@ -7,7 +7,6 @@ import {
   useMemo,
 } from "react";
 import logo from "../components/asset/image/logo.png";
-import foto3 from "../components/asset/image/foto3.jpg";
 import bg1 from "../components/asset/image/bg1.jpg";
 import bg2 from "../components/asset/image/bg2.jpg";
 import bg3 from "../components/asset/image/bg 3.jpg";
@@ -36,7 +35,6 @@ import {
   Legend,
   ResponsiveContainer,
   Treemap,
-  ComposedChart,
 } from "recharts";
 import {
   LayoutDashboard,
@@ -61,8 +59,6 @@ import {
   Table2,
   BarChart3,
   Activity,
-  CloudRain,
-  AlertCircle,
 } from "lucide-react";
 
 // ─── DATA ──────────────────────────────────────────────────────────────────────
@@ -103,7 +99,7 @@ export type KecamatanRow = {
   aps: number;             // angka partisipasi sekolah (%)
 };
 
-const DEFAULT_KECAMATAN: KecamatanRow[] = [];
+
 
 export const kecamatan: KecamatanRow[] = [];
 
@@ -161,18 +157,8 @@ const DEFAULT_DESA: DesaRow[] = [
 export const desaLabuhanHaji: DesaRow[] = [...DEFAULT_DESA];
 
 
-try {
-  const saved = localStorage.getItem("kecamatan_coords");
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    kecamatan.forEach((k) => {
-      if (parsed[k.id]) {
-        k.lat = parsed[k.id].lat;
-        k.lng = parsed[k.id].lng;
-      }
-    });
-  }
-} catch (e) {}
+// Note: kecamatan coords are applied from localStorage inside updateKecamatanCoord
+// and re-applied after Supabase load in loadData() via applyStoredCoords()
 
 export function updateKecamatanCoord(id: number, lat: number, lng: number) {
   const k = kecamatan.find((x) => x.id === id);
@@ -846,9 +832,10 @@ function DistrictBarChart() {
     "#0284c7",
     "#0369a1",
   ];
+  const topDistricts = getTopDistricts();
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <BarChart data={getTopDistricts()} layout="vertical">
+      <BarChart data={topDistricts} layout="vertical">
         <CartesianGrid
           strokeDasharray="3 3"
           stroke="rgba(0,0,0,0.07)"
@@ -876,7 +863,7 @@ function DistrictBarChart() {
           radius={[0, 4, 4, 0]}
           maxBarSize={18}
         >
-          {getTopDistricts().map((_: any, i: number) => (
+          {topDistricts.map((_: any, i: number) => (
             <Cell
               key={`bar-${i}`}
               fill={colors[i % colors.length]}
@@ -2323,7 +2310,7 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
     ],
     geografis: [
       { icon: <Map size={17} />,        label: "Luas Wilayah Total",       value: totalArea.toFixed(0) + " km²",      sub: "Wilayah yang dipilih",                          color: "bg-green-50",  iconColor: "text-green-600", bgImage: bg2 },
-      { icon: <Building2 size={17} />,  label: "Jumlah Desa/Kel.",         value: String(statRows.length),                 sub: "Desa dan kelurahan aktif",                      color: "bg-teal-50",   iconColor: "text-teal-600" },
+      { icon: <Building2 size={17} />,  label: "Jumlah Desa/Kel.",         value: String(totalVillages),                   sub: "Desa dan kelurahan aktif",                      color: "bg-teal-50",   iconColor: "text-teal-600" },
       { icon: <MapPin size={17} />,     label: "Jumlah Dusun",             value: String(totalHamlets),                    sub: "Dusun/lingkungan desa",                         color: "bg-sky-50",    iconColor: "text-sky-600" },
       { icon: <Activity size={17} />,   label: "Panjang Jalan",            value: totalRoad.toFixed(0) + " km",            sub: "Jaringan jalan desa",                           color: "bg-blue-50",   iconColor: "text-blue-600" },
       { icon: <Layers size={17} />,     label: "Ketinggian Rata-rata",     value: avgElev + " mdpl",                       sub: "Di atas permukaan laut",                        color: "bg-violet-50", iconColor: "text-violet-600" },
@@ -2526,7 +2513,9 @@ function LeafletMap({
     const resizeObserver = new ResizeObserver(() => {
       map.invalidateSize();
     });
-    resizeObserver.observe(containerRef.current);
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
 
     return () => {
       resizeObserver.disconnect();
@@ -2684,7 +2673,9 @@ function PopulationBubbleMap({
     const resizeObserver = new ResizeObserver(() => {
       map.invalidateSize();
     });
-    resizeObserver.observe(containerRef.current);
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
 
     return () => {
       resizeObserver.disconnect();
@@ -3445,149 +3436,173 @@ export default function App() {
   const [page, setPage] = useState<Page>("dashboard");
   const [modal, setModal] = useState<KecamatanRow | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
-      const { data: kecData } = await supabase.from('kecamatan').select('*');
-      const { data: desaData } = await supabase.from('desa').select('*');
+      try {
+        const { data: kecData, error: kecError } = await supabase.from('kecamatan').select('*');
+        const { data: desaData, error: desaError } = await supabase.from('desa').select('*');
 
-      const toCamel = (obj: any) => {
-        if (!obj || typeof obj !== 'object') return obj;
-        const newObj: any = {};
-        for (const key in obj) {
-          const camelKey = key.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
-          newObj[camelKey] = obj[key];
+        if (kecError) throw kecError;
+        if (desaError) throw desaError;
+
+        const toCamel = (obj: any) => {
+          if (!obj || typeof obj !== 'object') return obj;
+          const newObj: any = {};
+          for (const key in obj) {
+            const camelKey = key.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
+            newObj[camelKey] = obj[key];
+          }
+          return newObj;
+        };
+
+        if (kecData && kecData.length > 0) {
+          kecamatan.length = 0;
+          const mapped = kecData.map(toCamel).map((k: any) => ({
+            ...k,
+            color: k.color || populationColor(Number(k.population || 0)),
+            gridCol: Number(k.gridCol || 0),
+            gridRow: Number(k.gridRow || 0),
+            population: Number(k.population || 0),
+            male: Number(k.male || 0),
+            female: Number(k.female || 0),
+            area: Number(k.area || 0),
+            growth: Number(k.growth || 0),
+            literacy: Number(k.literacy || 0),
+            unemployment: Number(k.unemployment || 0),
+            households: Number(k.households || 0),
+            schoolCount: Number(k.schoolCount || 0),
+            healthFacility: Number(k.healthFacility || 0),
+            posyandu: Number(k.posyandu || 0),
+            worshipPlace: Number(k.worshipPlace || 0),
+            roadLength: Number(k.roadLength || 0),
+            elevation: Number(k.elevation || 0),
+            avgSchooling: Number(k.avgSchooling || 0),
+            industry: Number(k.industry || 0),
+            markets: Number(k.markets || 0),
+            cooperatives: Number(k.cooperatives || 0),
+            pdrb: Number(k.pdrb || 0),
+            hamlets: Number(k.hamlets || 0),
+            sawahPct: Number(k.sawahPct || 0),
+            aps: Number(k.aps || 0),
+            density: Number(k.density || 0),
+          }));
+          kecamatan.push(...mapped);
+
+          // Apply stored coords from localStorage after kecamatan is populated
+          try {
+            const saved = localStorage.getItem("kecamatan_coords");
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              kecamatan.forEach((k) => {
+                if (parsed[k.id]) {
+                  k.lat = parsed[k.id].lat;
+                  k.lng = parsed[k.id].lng;
+                }
+              });
+            }
+          } catch (_e) {}
         }
-        return newObj;
-      };
 
-      if (kecData && kecData.length > 0) {
-        kecamatan.length = 0;
-        const mapped = kecData.map(toCamel).map((k: any) => ({
-          ...k,
-          color: k.color || populationColor(Number(k.population || 0)),
-          gridCol: Number(k.gridCol || 0),
-          gridRow: Number(k.gridRow || 0),
-          population: Number(k.population || 0),
-          male: Number(k.male || 0),
-          female: Number(k.female || 0),
-          area: Number(k.area || 0),
-          growth: Number(k.growth || 0),
-          literacy: Number(k.literacy || 0),
-          unemployment: Number(k.unemployment || 0),
-          households: Number(k.households || 0),
-          schoolCount: Number(k.schoolCount || 0),
-          healthFacility: Number(k.healthFacility || 0),
-          posyandu: Number(k.posyandu || 0),
-          worshipPlace: Number(k.worshipPlace || 0),
-          roadLength: Number(k.roadLength || 0),
-          elevation: Number(k.elevation || 0),
-          avgSchooling: Number(k.avgSchooling || 0),
-          industry: Number(k.industry || 0),
-          markets: Number(k.markets || 0),
-          cooperatives: Number(k.cooperatives || 0),
-          pdrb: Number(k.pdrb || 0),
-          hamlets: Number(k.hamlets || 0),
-          sawahPct: Number(k.sawahPct || 0),
-          aps: Number(k.aps || 0),
-          density: Number(k.density || 0),
-        }));
-        kecamatan.push(...mapped);
+        if (desaData && desaData.length > 0) {
+          const desaCoordsMap: Record<string, { lat: number; lng: number }> = {
+            "Labuhan Haji": { lat: -8.6605, lng: 116.5806 },
+            "Banjar Sari": { lat: -8.6510, lng: 116.5620 },
+            "Banjarsari": { lat: -8.6510, lng: 116.5620 },
+            "Korleko": { lat: -8.6350, lng: 116.5680 },
+            "Korleko Selatan": { lat: -8.6420, lng: 116.5710 },
+            "Tiram Utama": { lat: -8.6450, lng: 116.5820 },
+            "Tiram": { lat: -8.6480, lng: 116.5750 },
+            "Penedagandeng": { lat: -8.6580, lng: 116.5510 },
+            "Kertasari": { lat: -8.6650, lng: 116.5650 },
+            "Tanjung": { lat: -8.6720, lng: 116.5780 },
+            "Tete Batu": { lat: -8.6790, lng: 116.5720 },
+            "Labuhan Haji Barat": { lat: -8.6630, lng: 116.5720 },
+          };
+
+          const mappedDesa = desaData.map(toCamel).map((d: any, idx: number) => {
+            const known = desaCoordsMap[d.name];
+            const genLat = -8.6605 + ((idx % 4) - 1.5) * 0.012;
+            const genLng = 116.5806 + (Math.floor(idx / 4) - 1.5) * 0.015;
+            return {
+              ...d,
+              lat: Number(d.lat || (known ? known.lat : genLat)),
+              lng: Number(d.lng || (known ? known.lng : genLng)),
+              population: Number(d.population || 0),
+              male: Number(d.male || 0),
+              female: Number(d.female || 0),
+              area: Number(d.area || 0),
+              growth: Number(d.growth || 0),
+              literacy: Number(d.literacy || 0),
+              unemployment: Number(d.unemployment || 0),
+              households: Number(d.households || 0),
+              schoolCount: Number(d.schoolCount || 0),
+              healthFacility: Number(d.healthFacility || 0),
+              posyandu: Number(d.posyandu || 0),
+              worshipPlace: Number(d.worshipPlace || 0),
+              roadLength: Number(d.roadLength || 0),
+              elevation: Number(d.elevation || 0),
+              avgSchooling: Number(d.avgSchooling || 0),
+              industry: Number(d.industry || 0),
+              markets: Number(d.markets || 0),
+              cooperatives: Number(d.cooperatives || 0),
+              pdrb: Number(d.pdrb || 0),
+              hamlets: Number(d.hamlets || 0),
+              rt: Number(d.rt || 0),
+              sawahPct: Number(d.sawahPct || 0),
+              aps: Number(d.aps || 0),
+              density: Number(d.density || 0),
+              bankUmum: Number(d.bankUmum || 0),
+              bpr: Number(d.bpr || 0),
+              bpd: Number(d.bpd || 0),
+            };
+          });
+          desaLabuhanHaji.length = 0;
+          desaLabuhanHaji.push(...mappedDesa);
+        }
+
+        // ─── Fetch tren_penduduk ───
+        const { data: trenPendudukData } = await supabase.from('tren_penduduk').select('*').order('id');
+        if (trenPendudukData && trenPendudukData.length > 0) {
+          populationTrend.length = 0;
+          populationTrend.push(...trenPendudukData.map((r: any) => ({ year: r.year, penduduk: Number(r.penduduk), laju: Number(r.laju) })));
+        }
+
+        // ─── Fetch kelompok_umur ───
+        const { data: ageData } = await supabase.from('kelompok_umur').select('*').order('id');
+        if (ageData && ageData.length > 0) {
+          ageGroups.length = 0;
+          ageGroups.push(...ageData.map((r: any) => ({ name: r.name, value: Number(r.value), color: r.color })));
+        }
+
+        // ─── Fetch data_bulanan ───
+        const { data: bulananData } = await supabase.from('data_bulanan').select('*').order('id');
+        if (bulananData && bulananData.length > 0) {
+          monthlyData.length = 0;
+          monthlyData.push(...bulananData.map((r: any) => ({ month: r.month, kelahiran: Number(r.kelahiran), kematian: Number(r.kematian) })));
+        }
+
+        // ─── Fetch tren_pdrb ───
+        const { data: pdrbData } = await supabase.from('tren_pdrb').select('*').order('id');
+        if (pdrbData && pdrbData.length > 0) {
+          pdrbTrend5yr.length = 0;
+          pdrbTrend5yr.push(...pdrbData.map((r: any) => ({ yr: r.yr, RataRata: Number(r.rata_rata), Selong: Number(r.selong), Masbagik: Number(r.masbagik), Suralaga: Number(r.suralaga) })));
+        }
+
+        // ─── Fetch tren_literasi ───
+        const { data: litData } = await supabase.from('tren_literasi').select('*').order('id');
+        if (litData && litData.length > 0) {
+          literacyTrend6yr.length = 0;
+          literacyTrend6yr.push(...litData.map((r: any) => ({ yr: r.yr, rate: Number(r.rate) })));
+        }
+
+        setDataLoaded(true);
+      } catch (err: any) {
+        console.error('Failed to load data from Supabase:', err);
+        setLoadError(err?.message ?? 'Gagal memuat data. Periksa koneksi internet Anda.');
+        setDataLoaded(true); // still unlock the UI with fallback data
       }
-      
-      if (desaData && desaData.length > 0) {
-        desaLabuhanHaji.length = 0;
-        const desaCoordsMap: Record<string, { lat: number; lng: number }> = {
-          "Labuhan Haji": { lat: -8.6605, lng: 116.5806 },
-          "Banjar Sari": { lat: -8.6510, lng: 116.5620 },
-          "Banjarsari": { lat: -8.6510, lng: 116.5620 },
-          "Korleko": { lat: -8.6350, lng: 116.5680 },
-          "Korleko Selatan": { lat: -8.6420, lng: 116.5710 },
-          "Tiram Utama": { lat: -8.6450, lng: 116.5820 },
-          "Tiram": { lat: -8.6480, lng: 116.5750 },
-          "Penedagandeng": { lat: -8.6580, lng: 116.5510 },
-          "Kertasari": { lat: -8.6650, lng: 116.5650 },
-          "Tanjung": { lat: -8.6720, lng: 116.5780 },
-          "Tete Batu": { lat: -8.6790, lng: 116.5720 },
-          "Labuhan Haji Barat": { lat: -8.6630, lng: 116.5720 },
-        };
-
-        const mappedDesa = desaData.map(toCamel).map((d: any, idx: number) => {
-          const known = desaCoordsMap[d.name];
-          const genLat = -8.6605 + ((idx % 4) - 1.5) * 0.012;
-          const genLng = 116.5806 + (Math.floor(idx / 4) - 1.5) * 0.015;
-          return {
-            ...d,
-            lat: Number(d.lat || (known ? known.lat : genLat)),
-            lng: Number(d.lng || (known ? known.lng : genLng)),
-            population: Number(d.population || 0),
-            male: Number(d.male || 0),
-            female: Number(d.female || 0),
-            area: Number(d.area || 0),
-            growth: Number(d.growth || 0),
-            literacy: Number(d.literacy || 0),
-            unemployment: Number(d.unemployment || 0),
-            households: Number(d.households || 0),
-          schoolCount: Number(d.schoolCount || 0),
-          healthFacility: Number(d.healthFacility || 0),
-          posyandu: Number(d.posyandu || 0),
-          worshipPlace: Number(d.worshipPlace || 0),
-          roadLength: Number(d.roadLength || 0),
-          elevation: Number(d.elevation || 0),
-          avgSchooling: Number(d.avgSchooling || 0),
-          industry: Number(d.industry || 0),
-          markets: Number(d.markets || 0),
-          cooperatives: Number(d.cooperatives || 0),
-          pdrb: Number(d.pdrb || 0),
-          hamlets: Number(d.hamlets || 0),
-          rt: Number(d.rt || 0),
-          sawahPct: Number(d.sawahPct || 0),
-          aps: Number(d.aps || 0),
-          density: Number(d.density || 0),
-          bankUmum: Number(d.bankUmum || 0),
-          bpr: Number(d.bpr || 0),
-          bpd: Number(d.bpd || 0),
-        };
-      });
-      desaLabuhanHaji.length = 0; // clear dummy data before loading from Supabase
-      desaLabuhanHaji.push(...mappedDesa);
-    }
-      // ─── Fetch tren_penduduk ───
-      const { data: trenPendudukData } = await supabase.from('tren_penduduk').select('*').order('id');
-      if (trenPendudukData && trenPendudukData.length > 0) {
-        populationTrend.length = 0;
-        populationTrend.push(...trenPendudukData.map((r: any) => ({ year: r.year, penduduk: Number(r.penduduk), laju: Number(r.laju) })));
-      }
-
-      // ─── Fetch kelompok_umur ───
-      const { data: ageData } = await supabase.from('kelompok_umur').select('*').order('id');
-      if (ageData && ageData.length > 0) {
-        ageGroups.length = 0;
-        ageGroups.push(...ageData.map((r: any) => ({ name: r.name, value: Number(r.value), color: r.color })));
-      }
-
-      // ─── Fetch data_bulanan ───
-      const { data: bulananData } = await supabase.from('data_bulanan').select('*').order('id');
-      if (bulananData && bulananData.length > 0) {
-        monthlyData.length = 0;
-        monthlyData.push(...bulananData.map((r: any) => ({ month: r.month, kelahiran: Number(r.kelahiran), kematian: Number(r.kematian) })));
-      }
-
-      // ─── Fetch tren_pdrb ───
-      const { data: pdrbData } = await supabase.from('tren_pdrb').select('*').order('id');
-      if (pdrbData && pdrbData.length > 0) {
-        pdrbTrend5yr.length = 0;
-        pdrbTrend5yr.push(...pdrbData.map((r: any) => ({ yr: r.yr, RataRata: Number(r.rata_rata), Selong: Number(r.selong), Masbagik: Number(r.masbagik), Suralaga: Number(r.suralaga) })));
-      }
-
-      // ─── Fetch tren_literasi ───
-      const { data: litData } = await supabase.from('tren_literasi').select('*').order('id');
-      if (litData && litData.length > 0) {
-        literacyTrend6yr.length = 0;
-        literacyTrend6yr.push(...litData.map((r: any) => ({ yr: r.yr, rate: Number(r.rate) })));
-      }
-
-      setDataLoaded(true);
     }
     loadData();
   }, []);
@@ -3598,6 +3613,7 @@ export default function App() {
   );
 
   if (!dataLoaded) return <div className="flex h-screen items-center justify-center bg-background"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>;
+  if (loadError) console.warn('[App] Data load warning:', loadError);
 
   return (
     <div

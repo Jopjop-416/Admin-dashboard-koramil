@@ -13,9 +13,10 @@ export default function Geographic() {
   const filtered = [...dataSrc]
     .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
-      const va = (a as any)[sortKey] as number;
-      const vb = (b as any)[sortKey] as number;
-      return sortDir === "asc" ? va - vb : vb - va;
+      const va = (a as any)[sortKey];
+      const vb = (b as any)[sortKey];
+      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
+      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
     });
 
   const totalArea = dataSrc.reduce((s, k) => s + k.area, 0);
@@ -23,8 +24,8 @@ export default function Geographic() {
     ? kecamatan.reduce((s, k) => s + k.villages, 0)
     : desaLabuhanHaji.reduce((s, k) => s + k.hamlets, 0);
   const thirdMetric = viewLevel === "kecamatan" 
-    ? Math.round(kecamatan.reduce((s, k) => s + k.elevation, 0) / kecamatan.length)
-    : Math.round(desaLabuhanHaji.reduce((s, k) => s + k.areaPercentage, 0) / desaLabuhanHaji.length);
+    ? Math.round(kecamatan.reduce((s, k) => s + k.elevation, 0) / (kecamatan.length || 1))
+    : Math.round(desaLabuhanHaji.reduce((s, k) => s + (Number((k as any).areaPercentage) || 0), 0) / (desaLabuhanHaji.length || 1));
 
   function toggleSort(key: string) {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -76,7 +77,7 @@ export default function Geographic() {
   const colsDesa: { key: string; label: string; fmt: (k: any) => React.ReactNode }[] = [
     { key: "name", label: "Desa/Kelurahan", fmt: (k: DesaRow) => k.name },
     { key: "area", label: "Luas Total (sq.km)", fmt: (k: DesaRow) => k.area.toFixed(2) },
-    { key: "areaPercentage", label: "Persentase Luas (%)", fmt: (k: DesaRow) => k.areaPercentage.toFixed(2) + "%" },
+    { key: "areaPercentage", label: "Persentase Luas (%)", fmt: (k: DesaRow) => (Number((k as any).areaPercentage) || 0).toFixed(2) + "%" },
   ];
 
   const cols = viewLevel === "kecamatan" ? colsKecamatan : colsDesa;

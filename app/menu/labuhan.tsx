@@ -10,11 +10,8 @@ import {
   Heart,
   Briefcase,
   TrendingUp,
-  Sprout,
   Store,
-  Compass,
   PhoneCall,
-  BookOpen,
   Layers,
 } from "lucide-react";
 import {
