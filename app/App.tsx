@@ -160,7 +160,7 @@ export const desaLabuhanHaji: DesaRow[] = [...DEFAULT_DESA];
 // Note: kecamatan coords are applied from localStorage inside updateKecamatanCoord
 // and re-applied after Supabase load in loadData() via applyStoredCoords()
 
-export function updateKecamatanCoord(id: number, lat: number, lng: number) {
+export async function updateKecamatanCoord(id: number, lat: number, lng: number) {
   const k = kecamatan.find((x) => x.id === id);
   if (k) {
     k.lat = lat;
@@ -171,8 +171,47 @@ export function updateKecamatanCoord(id: number, lat: number, lng: number) {
       parsed[id] = { lat, lng };
       localStorage.setItem("kecamatan_coords", JSON.stringify(parsed));
     } catch (e) {}
+
+    try {
+      await supabase.from("kecamatan").update({ lat, lng }).eq("id", id);
+    } catch (err) {
+      console.warn("Gagal update koordinat kecamatan ke Supabase:", err);
+    }
   }
 }
+
+export async function updateDesaCoord(id: number, lat: number, lng: number) {
+  const d = desaLabuhanHaji.find((x) => x.id === id);
+  if (d) {
+    d.lat = lat;
+    d.lng = lng;
+    try {
+      const saved = localStorage.getItem("desa_coords");
+      const parsed = saved ? JSON.parse(saved) : {};
+      parsed[id] = { lat, lng };
+      localStorage.setItem("desa_coords", JSON.stringify(parsed));
+    } catch (e) {}
+
+    try {
+      await supabase.from("desa").update({ lat, lng }).eq("id", id);
+    } catch (err) {
+      console.warn("Gagal update koordinat desa ke Supabase:", err);
+    }
+  }
+}
+
+try {
+  const savedDesa = localStorage.getItem("desa_coords");
+  if (savedDesa) {
+    const parsedDesa = JSON.parse(savedDesa);
+    DEFAULT_DESA.forEach((d) => {
+      if (parsedDesa[d.id]) {
+        d.lat = parsedDesa[d.id].lat;
+        d.lng = parsedDesa[d.id].lng;
+      }
+    });
+  }
+} catch (e) {}
 
 // Data arrays populated from Supabase (no hardcode)
 const populationTrend: { year: string; penduduk: number; laju: number }[] = [];
@@ -2488,9 +2527,9 @@ function LeafletMap({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<Map<number, L.Marker>>(
-    new globalThis.Map(),
-  );
+  const tileGroupRef = useRef<L.LayerGroup | null>(null);
+  const markersRef = useRef<Map<number, L.Marker>>(new globalThis.Map());
+  const [mapStyle, setMapStyle] = useState<"street" | "satellite" | "voyager">("street");
 
   // Init map once
   useEffect(() => {
@@ -2500,10 +2539,9 @@ function LeafletMap({
       zoom: 10,
       zoomControl: false,
     });
-    L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-      { attribution: "&copy; OpenStreetMap &copy; CARTO" },
-    ).addTo(map);
+    
+    const tileGroup = L.layerGroup().addTo(map);
+    tileGroupRef.current = tileGroup;
     mapRef.current = map;
 
     requestAnimationFrame(() => {
@@ -2522,8 +2560,38 @@ function LeafletMap({
       map.remove();
       mapRef.current = null;
       markersRef.current.clear();
+      tileGroupRef.current = null;
     };
   }, []);
+
+  // Update tile layer based on mapStyle
+  useEffect(() => {
+    const tileGroup = tileGroupRef.current;
+    if (!tileGroup) return;
+    tileGroup.clearLayers();
+
+    if (mapStyle === "satellite") {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "&copy; Esri &mdash; Satellite",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    } else if (mapStyle === "voyager") {
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap &copy; CARTO",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    } else {
+      // Standard OpenStreetMap with rich, high-contrast labels
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    }
+  }, [mapStyle]);
 
   // Sync markers when filter or selectedId changes
   useEffect(() => {
@@ -2549,10 +2617,10 @@ function LeafletMap({
       if (isSel) hasSelected = true;
       
       const pinColor = isSel ? '#f59e0b' : populationColor(k.population);
-      const pinHtml = `<div style="color: ${pinColor}; transform: scale(${isSel ? '1.2' : '1.0'}); transition: transform 0.2s;">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="white" stroke-width="1">
+      const pinHtml = `<div style="color: ${pinColor}; filter: drop-shadow(0px 2px 5px rgba(0,0,0,0.4)); transform: scale(${isSel ? '1.25' : '1.0'}); transition: transform 0.2s;">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="white" stroke-width="1.2">
                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                           <circle cx="12" cy="10" r="3" fill="white"/>
+                           <circle cx="12" cy="10" r="3.5" fill="white"/>
                          </svg>
                        </div>`;
                        
@@ -2574,6 +2642,8 @@ function LeafletMap({
         const latlng = e.target.getLatLng();
         if (viewLevel === "kecamatan") {
           updateKecamatanCoord(k.id, latlng.lat, latlng.lng);
+        } else {
+          updateDesaCoord(k.id, latlng.lat, latlng.lng);
         }
       });
 
@@ -2581,7 +2651,7 @@ function LeafletMap({
         `<div style="font-family:Inter,sans-serif;min-width:150px">
           <strong style="font-size:13px;color:#111">${k.name}</strong>
           <div style="font-size:11px;margin-top:4px;color:#666">
-            <div>Penduduk: <strong style="color:#111">${fmt(k.population)}</strong></div>
+            <div>Penduduk: <strong style="color:#111">${fmt(k.population)}</strong> jiwa</div>
             <div>Luas: ${k.area} km²</div>
             <div>Kepadatan: ${fmt(k.density)}/km²</div>
             <div>Melek huruf: ${k.literacy}%</div>
@@ -2616,14 +2686,38 @@ function LeafletMap({
     if (!hasSelected && bounds.isValid()) {
       map.flyToBounds(bounds.pad(0.18), { animate: true, duration: 0.75 });
     }
-  }, [filter, selectedId, onSelect, viewLevel]);
+  }, [filter, selectedId, onSelect, viewLevel, mapStyle]);
 
   return (
-    <div
-      ref={containerRef}
-      className="absolute inset-0"
-      style={{ width: "100%" }}
-    />
+    <div className="relative w-full h-full">
+      {/* Map Layer Switcher */}
+      <div className="absolute top-4 right-4 z-[1000] flex gap-1 bg-card/90 p-1 rounded-xl border border-border shadow-lg backdrop-blur-sm">
+        <button
+          onClick={() => setMapStyle("street")}
+          className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${mapStyle === "street" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          🗺️ Peta Jalan
+        </button>
+        <button
+          onClick={() => setMapStyle("satellite")}
+          className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${mapStyle === "satellite" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          🛰️ Satelit
+        </button>
+        <button
+          onClick={() => setMapStyle("voyager")}
+          className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${mapStyle === "voyager" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          🎨 Vektor
+        </button>
+      </div>
+
+      <div
+        ref={containerRef}
+        className="absolute inset-0"
+        style={{ width: "100%" }}
+      />
+    </div>
   );
 }
 
@@ -2642,10 +2736,12 @@ function PopulationBubbleMap({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<number, L.Marker>>(new globalThis.Map());
   const hasFitRef = useRef(false);
   const lastSelectedRef = useRef<number | null>(null);
   const lastViewLevelRef = useRef<"kecamatan" | "desa">(viewLevel);
+  const [mapStyle, setMapStyle] = useState<"street" | "satellite" | "voyager">("street");
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -2657,13 +2753,8 @@ function PopulationBubbleMap({
       scrollWheelZoom: true,
     });
 
-    L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-      {
-        attribution: "&copy; OpenStreetMap &copy; CARTO",
-      },
-    ).addTo(map);
-
+    const tileGroup = L.layerGroup().addTo(map);
+    tileGroupRef.current = tileGroup;
     mapRef.current = map;
 
     requestAnimationFrame(() => {
@@ -2682,8 +2773,38 @@ function PopulationBubbleMap({
       map.remove();
       mapRef.current = null;
       markersRef.current.clear();
+      tileGroupRef.current = null;
     };
   }, []);
+
+  // Update tile layer based on mapStyle
+  useEffect(() => {
+    const tileGroup = tileGroupRef.current;
+    if (!tileGroup) return;
+    tileGroup.clearLayers();
+
+    if (mapStyle === "satellite") {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "&copy; Esri &mdash; Satellite",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    } else if (mapStyle === "voyager") {
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap &copy; CARTO",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    } else {
+      // Standard OpenStreetMap with clear street and village labels
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }).addTo(tileGroup);
+    }
+  }, [mapStyle]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -2700,10 +2821,10 @@ function PopulationBubbleMap({
       const isSelected = selectedId === k.id;
       
       const pinColor = isSelected ? '#f59e0b' : populationColor(k.population);
-      const pinHtml = `<div style="color: ${pinColor}; transform: scale(${isSelected ? '1.2' : '1.0'}); transition: transform 0.2s;">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="white" stroke-width="1">
+      const pinHtml = `<div style="color: ${pinColor}; filter: drop-shadow(0px 2px 5px rgba(0,0,0,0.4)); transform: scale(${isSelected ? '1.25' : '1.0'}); transition: transform 0.2s;">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="white" stroke-width="1.2">
                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                           <circle cx="12" cy="10" r="3" fill="white"/>
+                           <circle cx="12" cy="10" r="3.5" fill="white"/>
                          </svg>
                        </div>`;
                        
@@ -2728,6 +2849,8 @@ function PopulationBubbleMap({
         const latlng = e.target.getLatLng();
         if (viewLevel === "kecamatan") {
           updateKecamatanCoord(k.id, latlng.lat, latlng.lng);
+        } else {
+          updateDesaCoord(k.id, latlng.lat, latlng.lng);
         }
       });
 
@@ -2772,7 +2895,7 @@ function PopulationBubbleMap({
     }
 
     lastSelectedRef.current = selectedId;
-  }, [selectedId, onSelect, viewLevel]);
+  }, [selectedId, onSelect, viewLevel, mapStyle]);
 
   const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
   const selectedLabel = selectedId
@@ -2781,44 +2904,70 @@ function PopulationBubbleMap({
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-border bg-[#eef2f7]">
+      {/* Top Left Title */}
       <div className="pointer-events-none absolute top-4 left-4 z-[1000] rounded-xl border border-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-sm">
         <p className="text-xs font-semibold text-foreground">
-          {viewLevel === "desa" ? "Peta wilayah Labuhan haji" : "Peta Wilayah Kecamatan"}
+          {viewLevel === "desa" ? "Peta Wilayah Labuhan Haji" : "Peta Wilayah Kecamatan"}
         </p>
         <p className="text-[10px] text-muted-foreground">
-          {viewLevel === "desa" ? "Klik titik desa untuk detail dan zoom" : "Klik titik biru untuk zoom dan ubah grafik"}
+          {viewLevel === "desa" ? "Klik titik desa untuk detail dan zoom" : "Klik titik lokasi untuk zoom dan ubah grafik"}
         </p>
       </div>
 
-      <div className="pointer-events-none absolute top-4 right-4 z-[1000] rounded-xl border border-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-sm">
-        <p className="text-[10px] font-semibold text-foreground mb-1">Legenda Penduduk</p>
-        <div className="space-y-1 text-[10px] text-muted-foreground">
-          {viewLevel === "desa" ? (
-            <>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;7rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;6rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;5rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;4rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;70rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;50rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;35rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;20rb</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
-            </>
-          )}
+      {/* Top Right Controls & Legend */}
+      <div className="absolute top-4 right-4 z-[1000] flex flex-col items-end gap-2">
+        {/* Layer Switcher */}
+        <div className="flex gap-1 bg-card/90 p-1 rounded-xl border border-border shadow-lg backdrop-blur-sm">
+          <button
+            onClick={() => setMapStyle("street")}
+            className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${mapStyle === "street" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            🗺️ Peta Jalan
+          </button>
+          <button
+            onClick={() => setMapStyle("satellite")}
+            className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${mapStyle === "satellite" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            🛰️ Satelit
+          </button>
+          <button
+            onClick={() => setMapStyle("voyager")}
+            className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${mapStyle === "voyager" ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            🎨 Vektor
+          </button>
+        </div>
+
+        {/* Legend */}
+        <div className="pointer-events-none rounded-xl border border-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-sm">
+          <p className="text-[10px] font-semibold text-foreground mb-1">Legenda Penduduk</p>
+          <div className="space-y-1 text-[10px] text-muted-foreground">
+            {viewLevel === "desa" ? (
+              <>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;7rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;6rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;5rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;4rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#1d4ed8] inline-block" /> &gt;70rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#2563eb] inline-block" /> &gt;50rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6] inline-block" /> &gt;35rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#60a5fa] inline-block" /> &gt;20rb</div>
+                <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#bfdbfe] inline-block" /> lainnya</div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       {selectedLabel && (
         <div className="pointer-events-none absolute bottom-4 left-4 z-[1000] rounded-xl border border-border bg-card/90 px-3 py-2 shadow-lg backdrop-blur-sm">
-          <p className="text-[10px] font-semibold text-foreground">{selectedLabel}</p>
           <button
             onClick={onClearFocus}
-            className="pointer-events-auto mt-1 text-[10px] font-medium text-primary hover:underline"
+            className="pointer-events-auto text-[10px] font-medium text-primary hover:underline"
           >
             Tampilkan semua wilayah
           </button>
@@ -3560,6 +3709,20 @@ export default function App() {
           });
           desaLabuhanHaji.length = 0;
           desaLabuhanHaji.push(...mappedDesa);
+
+          // Apply stored desa coords from localStorage after Supabase load
+          try {
+            const savedDesa = localStorage.getItem("desa_coords");
+            if (savedDesa) {
+              const parsedDesa = JSON.parse(savedDesa);
+              desaLabuhanHaji.forEach((d) => {
+                if (parsedDesa[d.id]) {
+                  d.lat = parsedDesa[d.id].lat;
+                  d.lng = parsedDesa[d.id].lng;
+                }
+              });
+            }
+          } catch (_e) {}
         }
 
         // ─── Fetch tren_penduduk ───
