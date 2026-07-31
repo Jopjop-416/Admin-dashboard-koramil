@@ -26,6 +26,14 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import bg1 from "../../components/asset/image/bg1.jpg";
+import bg2 from "../../components/asset/image/bg2.jpg";
+import bg3 from "../../components/asset/image/bg 3.jpg";
+import bg4 from "../../components/asset/image/bg 4.jpg";
+import bg6 from "../../components/asset/image/bg6.jpg";
+import bg7 from "../../components/asset/image/bg7.jpg";
+import bg8 from "../../components/asset/image/bg8.jpg";
+import bg9 from "../../components/asset/image/bg9.jpg";
 
 export default function Labuhan() {
   const [activeBab, setActiveBab] = useState<number>(1);
@@ -136,55 +144,72 @@ export default function Labuhan() {
   }));
 
   const babs = [
-    { id: 1, title: "Bab 1: Geografi & Iklim", icon: <Map size={16} />, desc: "Luas Wilayah, Jarak & Curah Hujan" },
-    { id: 2, title: "Bab 2: Pemerintahan", icon: <Building2 size={16} />, desc: "Dusun, RT, Kades & PNS Kecamatan" },
-    { id: 3, title: "Bab 3: Penduduk", icon: <Users size={16} />, desc: "Jumlah Penduduk, Kepadatan & Sex Ratio" },
-    { id: 4, title: "Bab 4: Sosial & Kesejahteraan", icon: <Heart size={16} />, desc: "Pendidikan, Kesehatan, Agama & Air" },
-    { id: 5, title: "Bab 5: Pertanian", icon: <Sprout size={16} />, desc: "Panen Sayuran, Buah & Biofarmaka" },
-    { id: 6, title: "Bab 6: Transportasi & Sinyal", icon: <PhoneCall size={16} />, desc: "Jalan, Menara Seluler & Sinyal 4G" },
-    { id: 7, title: "Bab 7: Perbankan & Koperasi", icon: <Store size={16} />, desc: "Bank Umum, BPR & Koperasi" },
+    { id: 1, title: "Geografi & Iklim", icon: <Map size={16} />, desc: "Luas Wilayah, Jarak & Curah Hujan", bg: bg2, iconBg: "bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 backdrop-blur-xs", activeIconBg: "bg-emerald-500 text-white shadow-md shadow-emerald-500/30 border border-emerald-400" },
+    { id: 2, title: "Pemerintahan", icon: <Building2 size={16} />, desc: "Dusun, RT, Kades & PNS Kecamatan", bg: bg7, iconBg: "bg-amber-500/30 text-amber-300 border border-amber-400/40 backdrop-blur-xs", activeIconBg: "bg-amber-500 text-white shadow-md shadow-amber-500/30 border border-amber-400" },
+    { id: 3, title: "Penduduk", icon: <Users size={16} />, desc: "Jumlah Penduduk, Kepadatan & Sex Ratio", bg: bg1, iconBg: "bg-sky-500/30 text-sky-300 border border-sky-400/40 backdrop-blur-xs", activeIconBg: "bg-sky-500 text-white shadow-md shadow-sky-500/30 border border-sky-400" },
+    { id: 4, title: "Sosial", icon: <Heart size={16} />, desc: "Pendidikan, Kesehatan, Agama & Air", bg: bg4, iconBg: "bg-rose-500/30 text-rose-300 border border-rose-400/40 backdrop-blur-xs", activeIconBg: "bg-rose-500 text-white shadow-md shadow-rose-500/30 border border-rose-400" },
+    { id: 5, title: "Pertanian", icon: <Sprout size={16} />, desc: "Panen Sayuran, Buah & Biofarmaka", bg: bg8, iconBg: "bg-lime-500/30 text-lime-300 border border-lime-400/40 backdrop-blur-xs", activeIconBg: "bg-lime-500 text-white shadow-md shadow-lime-500/30 border border-lime-400" },
+    { id: 6, title: "Infrastruktur", icon: <PhoneCall size={16} />, desc: "Jalan, Menara Seluler & Sinyal 4G", bg: bg9, iconBg: "bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 backdrop-blur-xs", activeIconBg: "bg-indigo-500 text-white shadow-md shadow-indigo-500/30 border border-indigo-400" },
+    { id: 7, title: "Ekonomi", icon: <Store size={16} />, desc: "Bank Umum, BPR & Koperasi", bg: bg3, iconBg: "bg-violet-500/30 text-violet-300 border border-violet-400/40 backdrop-blur-xs", activeIconBg: "bg-violet-500 text-white shadow-md shadow-violet-500/30 border border-violet-400" },
   ];
 
   return (
     <div className="p-6 space-y-6">
       {/* Top Banner Info */}
-      <div className="bg-card border border-border rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
-        <div>
+      <div 
+        className="relative overflow-hidden rounded-xl border border-border p-8 md:p-10 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-cover bg-center min-h-[200px]"
+        style={{ backgroundImage: `url(${bg6})` }}
+      >
+        {/* Dark overlay for text legibility */}
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] z-0" />
+
+        <div className="relative z-10">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary uppercase tracking-wide">Data Resmi BPS 2024</span>
-            <h2 className="text-lg font-bold text-foreground">Kecamatan Labuhan Haji Dalam Angka 2024</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">Kecamatan Labuhan Haji</h2>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">Rekapitulasi Data Statistik Lengkap Bab 1 s/d Bab 7 Kabupaten Lombok Timur</p>
+          <p className="text-xs md:text-sm text-gray-200 mt-2 max-w-2xl leading-relaxed">Rekapitulasi Data Statistik Lengkap Kabupaten Labuhan Haji</p>
         </div>
-        <div className="flex items-center gap-4 text-xs font-medium">
-          <div className="bg-secondary px-3 py-2 rounded-lg border border-border">
-            <span className="text-muted-foreground block text-[10px]">Total Desa/Kel.</span>
-            <span className="font-bold text-foreground">12 Wilayah</span>
-          </div>
-          <div className="bg-secondary px-3 py-2 rounded-lg border border-border">
-            <span className="text-muted-foreground block text-[10px]">Total Penduduk</span>
-            <span className="font-bold text-foreground">69.587 Jiwa</span>
-          </div>
+        <div className="relative z-10 flex items-center gap-4 text-xs font-medium">
         </div>
       </div>
 
       {/* Bab Navigation Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-        {babs.map((b) => (
-          <button
-            key={b.id}
-            onClick={() => setActiveBab(b.id)}
-            className={"p-3 rounded-xl border text-left transition-all flex flex-col justify-between space-y-2 " + (activeBab === b.id ? "bg-black text-white border-black shadow-md" : "bg-card border-border hover:bg-secondary/60 text-foreground")}
-          >
-            <div className={"w-7 h-7 rounded-lg flex items-center justify-center " + (activeBab === b.id ? "bg-white/20 text-white" : "bg-primary/10 text-primary")}>
-              {b.icon}
-            </div>
-            <div>
-              <p className="text-xs font-bold leading-tight">{b.title}</p>
-              <p className={"text-[10px] mt-0.5 line-clamp-1 " + (activeBab === b.id ? "text-gray-300" : "text-muted-foreground")}>{b.desc}</p>
-            </div>
-          </button>
-        ))}
+        {babs.map((b) => {
+          const isActive = activeBab === b.id;
+          return (
+            <button
+              key={b.id}
+              onClick={() => setActiveBab(b.id)}
+              className={
+                "relative overflow-hidden p-3 rounded-xl border text-left transition-all flex flex-col justify-between group min-h-[100px] " +
+                (isActive
+                  ? "border-primary ring-2 ring-primary shadow-lg text-white"
+                  : "border-border text-white hover:border-primary/50")
+              }
+            >
+              {/* Background Image Layer */}
+              <div 
+                className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-105" 
+                style={{ backgroundImage: `url(${b.bg})` }}
+              />
+              
+              {/* Dark Overlay Layer - covers 100% edge-to-edge */}
+              <div className={`absolute inset-0 transition-opacity duration-200 ${isActive ? 'bg-black/40' : 'bg-black/40 group-hover:bg-black/60'}`} />
+
+              {/* Content Layer */}
+              <div className="relative z-10 w-full">
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all ${isActive ? b.activeIconBg : b.iconBg}`}>
+                  {b.icon}
+                </div>
+              </div>
+              <div className="relative z-10 w-full mt-2">
+                <p className="text-xs font-bold leading-tight text-white drop-shadow-xs">{b.title}</p>
+                <p className="text-[10px] mt-0.5 line-clamp-1 text-gray-200">{b.desc}</p>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* ────────────────── BAB 1: GEOGRAFI & IKLIM ────────────────── */}
@@ -193,13 +218,13 @@ export default function Labuhan() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 1.1.1 */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 1.1.1 — Luas Daerah Menurut Desa/Kelurahan (2024)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 31</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Luas Daerah Menurut Desa/Kelurahan</h3>
+                
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border">
+                  <thead className="border-b border-border">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
@@ -219,7 +244,7 @@ export default function Labuhan() {
                   </tbody>
                   <tfoot className="bg-secondary/70 font-semibold border-t border-border">
                     <tr>
-                      <td colSpan={2} className="px-3 py-2">Kecamatan Labuhan Haji</td>
+                      <td colSpan={2} className="px-7 py-2">Kecamatan Labuhan Haji</td>
                       <td className="px-3 py-2 text-right font-sans">49,57 km²</td>
                       <td className="px-3 py-2 text-right font-sans">100%</td>
                     </tr>
@@ -230,13 +255,12 @@ export default function Labuhan() {
 
             {/* Tabel 1.1.2 */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 1.1.2 — Jarak ke Ibukota Kecamatan & Kabupaten (km)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 32</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Jarak ke Ibukota Kecamatan & Kabupaten (km)</h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border">
+                  <thead className="border-b border-border">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
@@ -261,8 +285,8 @@ export default function Labuhan() {
 
           {/* Tabel 1.2.1 Grafik & Tabel Iklim */}
           <div className="bg-card border border-border rounded-xl p-4">
-            <h3 className="text-sm font-semibold text-foreground mb-1">Tabel 1.2.1 — Pengamatan Curah Hujan Bulanan (2024)</h3>
-            <p className="text-xs text-muted-foreground mb-4">Stasiun Pengamatan Labuhan Haji — Halaman PDF 33</p>
+            <h3 className="text-sm font-semibold text-foreground mb-1">Pengamatan Curah Hujan Bulanan</h3>
+            <p className="text-xs text-muted-foreground mb-4">Stasiun Pengamatan Labuhan Haji</p>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={iklimData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
@@ -282,13 +306,13 @@ export default function Labuhan() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 2.1.1 */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 2.1.1 — Jumlah Dusun & RT Menurut Desa (2024)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 37</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Jumlah Dusun & RT Menurut Desa</h3>
+             
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border">
+                  <thead className="border-b border-border">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-semibold text-muted-foreground w-12">No</th>
                       <th className="px-4 py-2.5 text-left font-semibold text-muted-foreground">Desa / Kelurahan</th>
@@ -301,16 +325,16 @@ export default function Labuhan() {
                       <tr key={r.id} className="hover:bg-secondary/30">
                         <td className="px-4 py-2.5 font-sans text-muted-foreground">{i + 1}</td>
                         <td className="px-4 py-2.5 font-medium text-foreground">{r.name}</td>
-                        <td className="px-4 py-2.5 text-right font-sans font-semibold text-sky-600">{r.dusun}</td>
-                        <td className="px-4 py-2.5 text-right font-sans font-semibold text-purple-600">{r.rt}</td>
+                        <td className="px-4 py-2.5 text-right font-sans">{r.dusun}</td>
+                        <td className="px-4 py-2.5 text-right font-sans">{r.rt}</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot className="bg-secondary/70 font-semibold border-t border-border">
                     <tr>
-                      <td colSpan={2} className="px-4 py-2.5">Kecamatan Labuhan Haji</td>
-                      <td className="px-4 py-2.5 text-right font-sans text-sky-600">91 Dusun</td>
-                      <td className="px-4 py-2.5 text-right font-sans text-purple-600">285 RT</td>
+                      <td colSpan={2} className="px-7 py-2.5">Kecamatan Labuhan Haji</td>
+                      <td className="px-4 py-2.5 text-right font-sans">91 Dusun</td>
+                      <td className="px-4 py-2.5 text-right font-sans">285 RT</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -320,13 +344,13 @@ export default function Labuhan() {
             {/* Tabel 2.2.1, 2.2.2 & 2.2.3 SDM */}
             <div className="space-y-5">
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="p-4 border-b border-border bg-secondary/30">
-                  <h3 className="text-sm font-semibold text-foreground">Tabel 2.2.1 & 2.2.2 — Profil Kades & Sekdes (2024)</h3>
-                  <p className="text-[11px] text-muted-foreground">Halaman PDF 38-39</p>
+                <div className="p-4 border-b border-border">
+                  <h3 className="text-sm font-semibold text-foreground">Profil Kades & Sekdes</h3>
+               
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="bg-secondary/50 border-b border-border">
+                    <thead className="border-b border-border">
                       <tr>
                         <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Jabatan</th>
                         <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Total</th>
@@ -353,13 +377,13 @@ export default function Labuhan() {
               </div>
 
               <div className="bg-card border border-border rounded-xl overflow-hidden">
-                <div className="p-4 border-b border-border bg-secondary/30">
-                  <h3 className="text-sm font-semibold text-foreground">Tabel 2.2.3 — PNS Kantor Kecamatan (37 Pegawai)</h3>
-                  <p className="text-[11px] text-muted-foreground">Halaman PDF 40</p>
+                <div className="p-4 border-b border-border">
+                  <h3 className="text-sm font-semibold text-foreground">PNS Kantor Kecamatan</h3>
+                  
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="bg-secondary/50 border-b border-border">
+                    <thead className="border-b border-border">
                       <tr>
                         <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Pendidikan</th>
                         <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Laki-Laki</th>
@@ -388,13 +412,12 @@ export default function Labuhan() {
       {/* ────────────────── BAB 3: PENDUDUK ────────────────── */}
       {activeBab === 3 && (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-border bg-secondary/30">
-            <h3 className="text-sm font-semibold text-foreground">Tabel 3.1 & 3.1_lanjutan — Penduduk, Kepadatan & Rasio Jenis Kelamin (2024)</h3>
-            <p className="text-[11px] text-muted-foreground">Halaman PDF 43-44</p>
+          <div className="p-4 border-b border-border">
+            <h3 className="text-sm font-semibold text-foreground">Penduduk, Kepadatan & Rasio Jenis Kelamin</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-secondary/50 border-b border-border">
+              <thead className="border-b border-border">
                 <tr>
                   <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
                   <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
@@ -422,9 +445,9 @@ export default function Labuhan() {
               </tbody>
               <tfoot className="bg-secondary/70 font-semibold border-t border-border">
                 <tr>
-                  <td colSpan={2} className="px-3 py-2">Kecamatan Labuhan Haji</td>
-                  <td className="px-3 py-2 text-right font-sans text-blue-600">34.534</td>
-                  <td className="px-3 py-2 text-right font-sans text-rose-500">35.053</td>
+                  <td colSpan={2} className="px-7 py-2">Kecamatan Labuhan Haji</td>
+                  <td className="px-3 py-2 text-right font-sans">34.534</td>
+                  <td className="px-3 py-2 text-right font-sans">35.053</td>
                   <td className="px-3 py-2 text-right font-sans font-bold">69.587</td>
                   <td className="px-3 py-2 text-right font-sans">100%</td>
                   <td className="px-3 py-2 text-right font-sans">1.404</td>
@@ -442,13 +465,13 @@ export default function Labuhan() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 4.1.2 - 4.1.4 Pendidikan */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 4.1.2–4.1.4 — Rekap Pendidikan (2024/2025)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 48-50</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Rekap Pendidikan</h3>
+                
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border">
+                  <thead className="border-b border-border">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Tingkat</th>
                       <th className="px-3 py-2 text-center font-semibold text-muted-foreground">Jumlah Sekolah</th>
@@ -472,13 +495,12 @@ export default function Labuhan() {
 
             {/* Tabel 4.4.1 Peribadatan */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 4.4.1 — Tempat Peribadatan Menurut Desa (2024)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 58 (48 Masjid, 139 Musala)</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Tempat Peribadatan Menurut Desa</h3>
               </div>
               <div className="overflow-x-auto max-h-[260px]">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border sticky top-0">
+                  <thead className="border-b border-border sticky top-0">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
                       <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Masjid</th>
@@ -507,13 +529,13 @@ export default function Labuhan() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Tabel 5.1 & 5.2 */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 5.1 & 5.2 — Sayuran & Buah Semusim (2024)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 71-72</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Sayuran & Buah Semusim</h3>
+                
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border">
+                  <thead className="border-b border-border">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Jenis Tanaman</th>
                       <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Luas Panen</th>
@@ -535,13 +557,13 @@ export default function Labuhan() {
 
             {/* Tabel 5.7 Tahunan */}
             <div className="bg-card border border-border rounded-xl overflow-hidden">
-              <div className="p-4 border-b border-border bg-secondary/30">
-                <h3 className="text-sm font-semibold text-foreground">Tabel 5.7 — Produksi Buah & Sayuran Tahunan (2024)</h3>
-                <p className="text-[11px] text-muted-foreground">Halaman PDF 77</p>
+              <div className="p-4 border-b border-border">
+                <h3 className="text-sm font-semibold text-foreground">Produksi Buah & Sayuran</h3>
+               
               </div>
               <div className="overflow-x-auto max-h-[250px]">
                 <table className="w-full text-xs">
-                  <thead className="bg-secondary/50 border-b border-border sticky top-0">
+                  <thead className="border-b border-border sticky top-0">
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Jenis Tanaman</th>
                       <th className="px-3 py-2 text-right font-semibold text-muted-foreground">Produksi 2024</th>
@@ -565,7 +587,7 @@ export default function Labuhan() {
       {/* ────────────────── BAB 6: TRANSPORTASI & SINYAL ────────────────── */}
       {activeBab === 6 && (
         <div className="bg-card border border-border rounded-xl p-5 space-y-4">
-          <h3 className="text-sm font-semibold text-foreground">Bab 6 — Pariwisata, Transportasi & Komunikasi 2024</h3>
+          <h3 className="text-sm font-semibold text-foreground">Pariwisata, Transportasi & Komunikasi</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {komunikasiInfo.map((item, idx) => (
               <div key={idx} className="bg-secondary/40 border border-border rounded-xl p-4 flex items-start gap-3">
@@ -585,13 +607,13 @@ export default function Labuhan() {
       {/* ────────────────── BAB 7: PERBANKAN & KOPERASI ────────────────── */}
       {activeBab === 7 && (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-border bg-secondary/30">
-            <h3 className="text-sm font-semibold text-foreground">Tabel 7.1–7.3 — Lembaga Keuangan & Koperasi Menurut Desa (2024)</h3>
-            <p className="text-[11px] text-muted-foreground">Halaman PDF 89-91</p>
+          <div className="p-4 border-b border-border">
+            <h3 className="text-sm font-semibold text-foreground">Lembaga Keuangan & Koperasi Menurut Desa</h3>
+            
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-secondary/50 border-b border-border">
+              <thead className="border-b border-border">
                 <tr>
                   <th className="px-3 py-2 text-left font-semibold text-muted-foreground w-8">No</th>
                   <th className="px-3 py-2 text-left font-semibold text-muted-foreground">Desa/Kelurahan</th>
@@ -605,9 +627,9 @@ export default function Labuhan() {
                   <tr key={r.id} className="hover:bg-secondary/30">
                     <td className="px-3 py-2 font-sans text-muted-foreground">{i + 1}</td>
                     <td className="px-3 py-2 font-semibold text-foreground">{r.name}</td>
-                    <td className="px-3 py-2 text-center font-sans font-semibold text-blue-600">{r.bankUmum}</td>
-                    <td className="px-3 py-2 text-center font-sans font-semibold text-emerald-600">{r.bpr}</td>
-                    <td className="px-3 py-2 text-center font-sans font-semibold text-purple-600">{r.kospin}</td>
+                    <td className="px-3 py-2 text-center font-sans">{r.bankUmum}</td>
+                    <td className="px-3 py-2 text-center font-sans">{r.bpr}</td>
+                    <td className="px-3 py-2 text-center font-sans">{r.kospin}</td>
                   </tr>
                 ))}
               </tbody>
