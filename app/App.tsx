@@ -156,10 +156,6 @@ const DEFAULT_DESA: DesaRow[] = [
 
 export const desaLabuhanHaji: DesaRow[] = [...DEFAULT_DESA];
 
-
-// Note: kecamatan coords are applied from localStorage inside updateKecamatanCoord
-// and re-applied after Supabase load in loadData() via applyStoredCoords()
-
 export async function updateKecamatanCoord(id: number, lat: number, lng: number) {
   const k = kecamatan.find((x) => x.id === id);
   if (k) {
@@ -1203,6 +1199,7 @@ function PopulationAnalytics({
   const mostDenseDesa = sortedByDensity[0];
   const leastDenseDesa = sortedByDensity[sortedByDensity.length - 1];
   const totalHamlets   = activeRows.reduce((s, k) => s + (Number(k.hamlets) || 0), 0);
+  const totalRt        = activeRows.reduce((s, k) => s + (Number(k.rt) || 0), 0);
   const totalPosyandu  = activeRows.reduce((s, k) => s + (Number(k.posyandu) || 0), 0);
   const totalWorship   = activeRows.reduce((s, k) => s + (Number(k.worshipPlace) || 0), 0);
   const totalRoadLength = activeRows.reduce((s, k) => s + (Number(k.roadLength) || 0), 0);
@@ -1403,28 +1400,27 @@ function PopulationAnalytics({
 
           {!hideMapAndFocus && viewLevel !== "desa" && indikatorLayananBlock}
 
-          {/* Mode Desa: Fasilitas Kesehatan Desa (Hanya di Dashboard Utama di kolom kiri) */}
+          {/* Mode Desa: Jumlah Dusun & RT Menurut Desa (Hanya di Dashboard Utama di kolom kiri) */}
           {viewLevel === "desa" && !hideMapAndFocus && (
             <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div>
-                  <p className="text-xs font-semibold text-foreground">Fasilitas Kesehatan Desa</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">Posyandu & Faskes</p>
+                  <p className="text-xs font-semibold text-foreground">Jumlah Dusun & RT Menurut Desa</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">Klasifikasi Wilayah Administrasi Desa</p>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm font-bold dark:text-indigo-400">{totalPosyandu + totalHealth}</span>
-                  <span className="text-xs font-medium text-muted-foreground ml-1">Unit</span>
-                  <p className="text-[9px] text-muted-foreground">{(totalPop > 0 ? ((totalPosyandu + totalHealth) / (totalPop / 1000)).toFixed(1) : "0")} unit / 1k jiwa</p>
+                  <span className="text-xs font-medium text-black dark:text-emerald-400">{totalHamlets} Dusun / {totalRt} RT</span>
+                  <p className="text-[9px] text-muted-foreground">Total Wilayah Administrasi</p>
                 </div>
               </div>
 
-              {/* Chart Layanan Kesehatan vs Populasi Desa */}
+              {/* Chart Dusun & RT per Desa */}
               <div className="mt-2 pt-2 border-t border-border/50">
                 <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-2">
-                  <span className="font-medium text-foreground">Distribusi Layanan Kesehatan per Desa</span>
+                  <span className="font-medium text-foreground">Distribusi Dusun & RT per Desa</span>
                   <div className="flex items-center gap-3 text-[9px]">
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Posyandu</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-600 inline-block" /> Faskes</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Dusun</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-600 inline-block" /> RT</span>
                   </div>
                 </div>
                 <ResponsiveContainer width="100%" height={165}>
@@ -1432,10 +1428,8 @@ function PopulationAnalytics({
                     data={(D && D.length > 0 ? D : activeRows).map((k) => ({
                       name: k.name.length > 10 ? k.name.slice(0, 9) + "…" : k.name,
                       fullName: k.name,
-                      posyandu: Number(k.posyandu) || 0,
-                      faskes: Number(k.healthFacility) || 0,
-                      pop: k.population || 0,
-                      ratio: k.population ? (((Number(k.posyandu) + Number(k.healthFacility)) / (k.population / 1000)).toFixed(1)) : 0
+                      dusun: Number(k.hamlets) || 0,
+                      rt: Number(k.rt) || 0,
                     }))}
                     margin={{ top: 5, right: 5, left: -20, bottom: 5 }}
                   >
@@ -1449,24 +1443,20 @@ function PopulationAnalytics({
                           return (
                             <div className="rounded-lg border border-border bg-card p-2 text-[10px] shadow-md space-y-1">
                               <p className="font-bold text-foreground">{d.fullName}</p>
-                              <p className="text-muted-foreground">Populasi: <span className="font-semibold text-foreground">{fmt(d.pop)} jiwa</span></p>
                               <div className="flex items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400">
-                                <span>Posyandu:</span> <span className="font-bold">{d.posyandu} unit</span>
+                                <span>Jumlah Dusun:</span> <span className="font-bold">{d.dusun} dusun</span>
                               </div>
-                              <div className="flex items-center justify-between gap-3 dark:text-indigo-400">
-                                <span>Faskes:</span> <span className="font-bold">{d.faskes} unit</span>
+                              <div className="flex items-center justify-between gap-3 text-indigo-600 dark:text-indigo-400">
+                                <span>Jumlah RT:</span> <span className="font-bold">{d.rt} RT</span>
                               </div>
-                              <p className="text-[9px] text-muted-foreground pt-1 border-t border-border/50">
-                                Rasio: <span className="font-semibold text-foreground">{d.ratio} unit / 1.000 jiwa</span>
-                              </p>
                             </div>
                           );
                         }
                         return null;
                       }}
                     />
-                    <Bar dataKey="posyandu" name="Posyandu" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="faskes" name="Faskes" stackId="a" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="dusun" name="Dusun" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="rt" name="RT" stackId="a" fill="#6366f1" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1582,28 +1572,27 @@ function PopulationAnalytics({
           </div>
         )}
 
-        {/* Mode Desa: Fasilitas Kesehatan Desa (Khusus di Panel Samping) */}
+        {/* Mode Desa: Jumlah Dusun & RT Menurut Desa (Khusus di Panel Samping) */}
         {viewLevel === "desa" && hideMapAndFocus && (
           <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
             <div className="flex items-start justify-between gap-2 mb-3">
               <div>
-                <p className="text-xs font-semibold text-foreground">Fasilitas Kesehatan Desa</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Posyandu & Faskes</p>
+                <p className="text-xs font-semibold text-foreground">Jumlah Dusun & RT Menurut Desa</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">Klasifikasi Wilayah Administrasi Desa</p>
               </div>
               <div className="text-right">
-                <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{totalPosyandu + totalHealth}</span>
-                <span className="text-xs font-medium text-muted-foreground ml-1">Unit</span>
-                <p className="text-[9px] text-muted-foreground">{(totalPop > 0 ? ((totalPosyandu + totalHealth) / (totalPop / 1000)).toFixed(1) : "0")} unit / 1k jiwa</p>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{totalHamlets} Dusun / {totalRt} RT</span>
+                <p className="text-[9px] text-muted-foreground">Total Wilayah Administrasi</p>
               </div>
             </div>
 
-            {/* Chart Layanan Kesehatan vs Populasi Desa */}
+            {/* Chart Dusun & RT per Desa */}
             <div className="mt-2 pt-2 border-t border-border/50">
               <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-2">
-                <span className="font-medium text-foreground">Distribusi Layanan Kesehatan per Desa</span>
+                <span className="font-medium text-foreground">Distribusi Dusun & RT per Desa</span>
                 <div className="flex items-center gap-3 text-[9px]">
-                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Posyandu</span>
-                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-600 inline-block" /> Faskes</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Dusun</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-600 inline-block" /> RT</span>
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={165}>
@@ -1611,10 +1600,8 @@ function PopulationAnalytics({
                   data={(D && D.length > 0 ? D : activeRows).map((k) => ({
                     name: k.name.length > 10 ? k.name.slice(0, 9) + "…" : k.name,
                     fullName: k.name,
-                    posyandu: Number(k.posyandu) || 0,
-                    faskes: Number(k.healthFacility) || 0,
-                    pop: k.population || 0,
-                    ratio: k.population ? (((Number(k.posyandu) + Number(k.healthFacility)) / (k.population / 1000)).toFixed(1)) : 0
+                    dusun: Number(k.hamlets) || 0,
+                    rt: Number(k.rt) || 0,
                   }))}
                   margin={{ top: 5, right: 5, left: -20, bottom: 5 }}
                 >
@@ -1628,24 +1615,20 @@ function PopulationAnalytics({
                         return (
                           <div className="rounded-lg border border-border bg-card p-2 text-[10px] shadow-md space-y-1">
                             <p className="font-bold text-foreground">{d.fullName}</p>
-                            <p className="text-muted-foreground">Populasi: <span className="font-semibold text-foreground">{fmt(d.pop)} jiwa</span></p>
                             <div className="flex items-center justify-between gap-3 text-emerald-600 dark:text-emerald-400">
-                              <span>Posyandu:</span> <span className="font-bold">{d.posyandu} unit</span>
+                              <span>Jumlah Dusun:</span> <span className="font-bold">{d.dusun} dusun</span>
                             </div>
                             <div className="flex items-center justify-between gap-3 text-indigo-600 dark:text-indigo-400">
-                              <span>Faskes:</span> <span className="font-bold">{d.faskes} unit</span>
+                              <span>Jumlah RT:</span> <span className="font-bold">{d.rt} RT</span>
                             </div>
-                            <p className="text-[9px] text-muted-foreground pt-1 border-t border-border/50">
-                              Rasio: <span className="font-semibold text-foreground">{d.ratio} unit / 1.000 jiwa</span>
-                            </p>
                           </div>
                         );
                       }
                       return null;
                     }}
                   />
-                  <Bar dataKey="posyandu" name="Posyandu" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="faskes" name="Faskes" stackId="a" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="dusun" name="Dusun" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="rt" name="RT" stackId="a" fill="#6366f1" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -2472,19 +2455,50 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
         )}
       </div>
 
-      {/* 8 Stat Cards in 2 rows */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {activeCards.slice(0, 4).map((c, i) => (
+      {/* Stat Cards (4 top + 4 bottom for Kecamatan, 3 top + 3 bottom for Desa) */}
+      <div className={"grid gap-3 " + (viewLevel === "desa" ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-2 lg:grid-cols-4")}>
+        {activeCards.map((c, i) => (
           <StatCard key={i} icon={<span className={c.iconColor}>{c.icon}</span>} label={c.label} value={c.value} sub={c.sub} color={c.color} trend={c.trend} bgImage={c.bgImage} />
-        ))}
-      </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {activeCards.slice(4).map((c, i) => (
-          <StatCard key={i + 4} icon={<span className={c.iconColor}>{c.icon}</span>} label={c.label} value={c.value} sub={c.sub} color={c.color} trend={c.trend} bgImage={c.bgImage} />
         ))}
       </div>
 
       {/* Analytics section divider */}
+      {["geografis", "ekonomi", "sosial"].includes(category) && (
+        <div className="space-y-5 mt-5">
+          <div className="bg-card border border-border rounded-xl p-2" style={{ height: 400 }}>
+            <LeafletMap
+              filter="all"
+              selectedId={selectedDistrict?.id ?? null}
+              onSelect={(k) => {
+                setSelectedDistrictId(k.id);
+                setSearch(k.name);
+              }}
+              viewLevel={viewLevel}
+            />
+          </div>
+          {selectedDistrict && (
+            <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
+              <div>
+                <p className="text-xs font-semibold text-foreground">
+                  Fokus wilayah: {selectedDistrict.name}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  Grafik di bawah mengikuti wilayah yang dipilih dari peta
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setSelectedDistrictId(null);
+                  setSearch("");
+                }}
+                className="text-[11px] text-white font-medium px-3 py-1.5 rounded-lg border border-border bg-red-500 hover:bg-red-600 transition-colors"
+              >
+                Tampilkan semua
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Per-category rich analytics */}
       {category === "penduduk"  && (
@@ -2514,7 +2528,7 @@ function DashboardPage({ onDistrict }: { onDistrict: (k: KecamatanRow | DesaRow)
 
 // ─── VANILLA LEAFLET MAP ──────────────────────────────────────────────────────
 
-function LeafletMap({
+export function LeafletMap({
   filter,
   selectedId,
   onSelect,

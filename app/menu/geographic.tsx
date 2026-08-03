@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Search, Filter, Download, Map, Home, Mountain } from "lucide-react";
-import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK } from "../App";
-
+import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK, LeafletMap } from "../App";
 export default function Geographic() {
   const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
@@ -130,6 +129,16 @@ export default function Geographic() {
             <p className="text-[10px] text-muted-foreground">{viewLevel === "kecamatan" ? "Rata-rata Elevasi (mdpl)" : "Rata-rata Persentase Luas"}</p>
           </div>
         </div>
+      </div>
+
+      {/* Map Section */}
+      <div className="bg-card border border-border rounded-xl p-2" style={{ height: 400 }}>
+        <LeafletMap
+          filter="all"
+          selectedId={null}
+          onSelect={() => {}}
+          viewLevel={viewLevel}
+        />
       </div>
 
       {/* Table card */}

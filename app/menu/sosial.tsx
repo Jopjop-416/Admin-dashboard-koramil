@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Search, Filter, Download, BookOpen, HeartPulse, GraduationCap } from "lucide-react";
-import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt } from "../App";
-
+import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, LeafletMap } from "../App";
 export default function Sosial() {
   const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
@@ -135,6 +134,16 @@ export default function Sosial() {
             <p className="text-[10px] text-muted-foreground">{viewLevel === "kecamatan" ? "Total Fasilitas Kesehatan" : "Total Posyandu Desa"}</p>
           </div>
         </div>
+      </div>
+
+      {/* Map Section */}
+      <div className="bg-card border border-border rounded-xl p-2" style={{ height: 400 }}>
+        <LeafletMap
+          filter="all"
+          selectedId={null}
+          onSelect={() => {}}
+          viewLevel={viewLevel}
+        />
       </div>
 
       {/* Table card */}
