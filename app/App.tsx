@@ -140,18 +140,18 @@ export type DesaRow = {
   kospin?: number;
 };
 const DEFAULT_DESA: DesaRow[] = [
-  { id: 101, name: "Labuhan Haji", lat: -8.6605, lng: 116.5806, population: 11824, male: 5860, female: 5964, area: 4.86, density: 2433, populationPercentage: 16.99, sexRatio: 98, literacy: 95.2, unemployment: 4.1, households: 3120, schoolCount: 12, healthFacility: 3, posyandu: 8, worshipPlace: 15, roadLength: 18.5, elevation: 12, avgSchooling: 9.8, industry: 24, markets: 2, cooperatives: 5, pdrb: 14500, hamlets: 10, distanceToCapital: 7, sawahPct: 35, aps: 92, growth: 1.5, bpd: 1, bpr: 1 },
-  { id: 102, name: "Tiram", lat: -8.6480, lng: 116.5750, population: 4890, male: 2410, female: 2480, area: 3.12, density: 1567, populationPercentage: 7.03, sexRatio: 97, literacy: 94.1, unemployment: 4.5, households: 1350, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 11.2, elevation: 15, avgSchooling: 9.2, industry: 12, markets: 1, cooperatives: 2, pdrb: 13200, hamlets: 6, distanceToCapital: 8, sawahPct: 40, aps: 90, growth: 1.2, bpd: 0, bpr: 0 },
-  { id: 103, name: "Korleko", lat: -8.6350, lng: 116.5680, population: 7420, male: 3690, female: 3730, area: 5.40, density: 1374, populationPercentage: 10.66, sexRatio: 99, literacy: 94.8, unemployment: 3.8, households: 2100, schoolCount: 8, healthFacility: 2, posyandu: 7, worshipPlace: 11, roadLength: 14.8, elevation: 22, avgSchooling: 9.5, industry: 18, markets: 1, cooperatives: 3, pdrb: 13800, hamlets: 8, distanceToCapital: 9, sawahPct: 45, aps: 91, growth: 1.4, bpd: 1, bpr: 0 },
-  { id: 104, name: "Korleko Selatan", lat: -8.6420, lng: 116.5710, population: 5120, male: 2540, female: 2580, area: 3.80, density: 1347, populationPercentage: 7.36, sexRatio: 98, literacy: 93.9, unemployment: 4.2, households: 1420, schoolCount: 6, healthFacility: 1, posyandu: 5, worshipPlace: 7, roadLength: 10.5, elevation: 18, avgSchooling: 9.0, industry: 14, markets: 0, cooperatives: 2, pdrb: 12900, hamlets: 6, distanceToCapital: 8.5, sawahPct: 42, aps: 89, growth: 1.1, bpd: 0, bpr: 0 },
-  { id: 105, name: "Banjar Sari", lat: -8.6510, lng: 116.5620, population: 6350, male: 3140, female: 3210, area: 4.10, density: 1548, populationPercentage: 9.13, sexRatio: 98, literacy: 95.0, unemployment: 3.9, households: 1780, schoolCount: 7, healthFacility: 2, posyandu: 6, worshipPlace: 10, roadLength: 13.0, elevation: 25, avgSchooling: 9.6, industry: 16, markets: 1, cooperatives: 3, pdrb: 14100, hamlets: 7, distanceToCapital: 7.5, sawahPct: 38, aps: 93, growth: 1.6, bpd: 1, bpr: 0 },
-  { id: 106, name: "Penedagandeng", lat: -8.6580, lng: 116.5510, population: 5980, male: 2950, female: 3030, area: 4.50, density: 1328, populationPercentage: 8.59, sexRatio: 97, literacy: 93.5, unemployment: 4.6, households: 1650, schoolCount: 6, healthFacility: 1, posyandu: 6, worshipPlace: 9, roadLength: 12.4, elevation: 30, avgSchooling: 8.9, industry: 15, markets: 0, cooperatives: 2, pdrb: 12800, hamlets: 7, distanceToCapital: 8, sawahPct: 48, aps: 88, growth: 1.0, bpd: 0, bpr: 0 },
-  { id: 107, name: "Kertasari", lat: -8.6650, lng: 116.5650, population: 5410, male: 2680, female: 2730, area: 3.90, density: 1387, populationPercentage: 7.78, sexRatio: 98, literacy: 94.3, unemployment: 4.0, households: 1490, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 11.8, elevation: 20, avgSchooling: 9.3, industry: 13, markets: 0, cooperatives: 2, pdrb: 13400, hamlets: 6, distanceToCapital: 6.5, sawahPct: 36, aps: 91, growth: 1.3, bpd: 0, bpr: 0 },
-  { id: 108, name: "Tanjung", lat: -8.6720, lng: 116.5780, population: 6780, male: 3360, female: 3420, area: 4.25, density: 1595, populationPercentage: 9.74, sexRatio: 98, literacy: 95.1, unemployment: 3.7, households: 1890, schoolCount: 7, healthFacility: 2, posyandu: 7, worshipPlace: 11, roadLength: 13.6, elevation: 14, avgSchooling: 9.7, industry: 20, markets: 1, cooperatives: 4, pdrb: 14300, hamlets: 8, distanceToCapital: 6, sawahPct: 30, aps: 94, growth: 1.7, bpd: 1, bpr: 0 },
-  { id: 109, name: "Tete Batu", lat: -8.6790, lng: 116.5720, population: 4230, male: 2090, female: 2140, area: 3.10, density: 1364, populationPercentage: 6.08, sexRatio: 98, literacy: 93.8, unemployment: 4.3, households: 1180, schoolCount: 4, healthFacility: 1, posyandu: 4, worshipPlace: 6, roadLength: 9.5, elevation: 16, avgSchooling: 9.1, industry: 10, markets: 0, cooperatives: 1, pdrb: 13000, hamlets: 5, distanceToCapital: 7, sawahPct: 34, aps: 89, growth: 1.1, bpd: 0, bpr: 0 },
-  { id: 110, name: "Labuhan Haji Barat", lat: -8.6630, lng: 116.5720, population: 4950, male: 2450, female: 2500, area: 3.60, density: 1375, populationPercentage: 7.11, sexRatio: 98, literacy: 94.6, unemployment: 4.1, households: 1380, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 10.8, elevation: 15, avgSchooling: 9.4, industry: 12, markets: 0, cooperatives: 2, pdrb: 13600, hamlets: 6, distanceToCapital: 6.8, sawahPct: 32, aps: 92, growth: 1.3, bpd: 0, bpr: 0 },
-  { id: 111, name: "Banjarsari", lat: -8.6530, lng: 116.5590, population: 3820, male: 1890, female: 1930, area: 2.85, density: 1340, populationPercentage: 5.49, sexRatio: 98, literacy: 93.7, unemployment: 4.4, households: 1060, schoolCount: 4, healthFacility: 1, posyandu: 4, worshipPlace: 6, roadLength: 8.9, elevation: 28, avgSchooling: 9.0, industry: 9, markets: 0, cooperatives: 1, pdrb: 12700, hamlets: 5, distanceToCapital: 8.2, sawahPct: 40, aps: 89, growth: 1.0, bpd: 0, bpr: 0 },
-  { id: 112, name: "Tiram Utama", lat: -8.6450, lng: 116.5820, population: 2817, male: 1400, female: 1417, area: 6.09, density: 462, populationPercentage: 4.05, sexRatio: 99, literacy: 94.0, unemployment: 4.2, households: 790, schoolCount: 3, healthFacility: 1, posyandu: 3, worshipPlace: 4, roadLength: 7.5, elevation: 10, avgSchooling: 9.2, industry: 7, markets: 0, cooperatives: 1, pdrb: 13100, hamlets: 4, distanceToCapital: 8.8, sawahPct: 50, aps: 90, growth: 0.9, bpd: 0, bpr: 0 },
+  { id: 101, name: "Labuhan Haji", lat: -8.6584, lng: 116.5853, population: 11824, male: 5860, female: 5964, area: 4.86, density: 2433, populationPercentage: 16.99, sexRatio: 98, literacy: 95.2, unemployment: 4.1, households: 3120, schoolCount: 12, healthFacility: 3, posyandu: 8, worshipPlace: 15, roadLength: 18.5, elevation: 12, avgSchooling: 9.8, industry: 24, markets: 2, cooperatives: 5, pdrb: 14500, hamlets: 10, distanceToCapital: 7, sawahPct: 35, aps: 92, growth: 1.5, bpd: 1, bpr: 1 },
+  { id: 102, name: "Tiram", lat: -8.6380, lng: 116.5960, population: 4890, male: 2410, female: 2480, area: 3.12, density: 1567, populationPercentage: 7.03, sexRatio: 97, literacy: 94.1, unemployment: 4.5, households: 1350, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 11.2, elevation: 15, avgSchooling: 9.2, industry: 12, markets: 1, cooperatives: 2, pdrb: 13200, hamlets: 6, distanceToCapital: 8, sawahPct: 40, aps: 90, growth: 1.2, bpd: 0, bpr: 0 },
+  { id: 103, name: "Korleko", lat: -8.6300, lng: 116.6000, population: 7420, male: 3690, female: 3730, area: 5.40, density: 1374, populationPercentage: 10.66, sexRatio: 99, literacy: 94.8, unemployment: 3.8, households: 2100, schoolCount: 8, healthFacility: 2, posyandu: 7, worshipPlace: 11, roadLength: 14.8, elevation: 22, avgSchooling: 9.5, industry: 18, markets: 1, cooperatives: 3, pdrb: 13800, hamlets: 8, distanceToCapital: 9, sawahPct: 45, aps: 91, growth: 1.4, bpd: 1, bpr: 0 },
+  { id: 104, name: "Korleko Selatan", lat: -8.6420, lng: 116.5980, population: 5120, male: 2540, female: 2580, area: 3.80, density: 1347, populationPercentage: 7.36, sexRatio: 98, literacy: 93.9, unemployment: 4.2, households: 1420, schoolCount: 6, healthFacility: 1, posyandu: 5, worshipPlace: 7, roadLength: 10.5, elevation: 18, avgSchooling: 9.0, industry: 14, markets: 0, cooperatives: 2, pdrb: 12900, hamlets: 6, distanceToCapital: 8.5, sawahPct: 42, aps: 89, growth: 1.1, bpd: 0, bpr: 0 },
+  { id: 105, name: "Penedagandor", lat: -8.6900, lng: 116.5538, population: 6350, male: 3140, female: 3210, area: 4.10, density: 1548, populationPercentage: 9.13, sexRatio: 98, literacy: 95.0, unemployment: 3.9, households: 1780, schoolCount: 7, healthFacility: 2, posyandu: 6, worshipPlace: 10, roadLength: 13.0, elevation: 25, avgSchooling: 9.6, industry: 16, markets: 1, cooperatives: 3, pdrb: 14100, hamlets: 7, distanceToCapital: 7.5, sawahPct: 38, aps: 93, growth: 1.6, bpd: 1, bpr: 0 },
+  { id: 106, name: "Banjarsari Barat", lat: -8.6510, lng: 116.5620, population: 5980, male: 2950, female: 3030, area: 4.50, density: 1328, populationPercentage: 8.59, sexRatio: 97, literacy: 93.5, unemployment: 4.6, households: 1650, schoolCount: 6, healthFacility: 1, posyandu: 6, worshipPlace: 9, roadLength: 12.4, elevation: 30, avgSchooling: 8.9, industry: 15, markets: 0, cooperatives: 2, pdrb: 12800, hamlets: 7, distanceToCapital: 8, sawahPct: 48, aps: 88, growth: 1.0, bpd: 0, bpr: 0 },
+  { id: 107, name: "Kertasari", lat: -8.7093, lng: 116.5530, population: 5410, male: 2680, female: 2730, area: 3.90, density: 1387, populationPercentage: 7.78, sexRatio: 98, literacy: 94.3, unemployment: 4.0, households: 1490, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 11.8, elevation: 20, avgSchooling: 9.3, industry: 13, markets: 0, cooperatives: 2, pdrb: 13400, hamlets: 6, distanceToCapital: 6.5, sawahPct: 36, aps: 91, growth: 1.3, bpd: 0, bpr: 0 },
+  { id: 108, name: "Tanjung", lat: -8.6650, lng: 116.5870, population: 6780, male: 3360, female: 3420, area: 4.25, density: 1595, populationPercentage: 9.74, sexRatio: 98, literacy: 95.1, unemployment: 3.7, households: 1890, schoolCount: 7, healthFacility: 2, posyandu: 7, worshipPlace: 11, roadLength: 13.6, elevation: 14, avgSchooling: 9.7, industry: 20, markets: 1, cooperatives: 4, pdrb: 14300, hamlets: 8, distanceToCapital: 6, sawahPct: 30, aps: 94, growth: 1.7, bpd: 1, bpr: 0 },
+  { id: 109, name: "Tete Batu", lat: -8.5014, lng: 116.4114, population: 4230, male: 2090, female: 2140, area: 3.10, density: 1364, populationPercentage: 6.08, sexRatio: 98, literacy: 93.8, unemployment: 4.3, households: 1180, schoolCount: 4, healthFacility: 1, posyandu: 4, worshipPlace: 6, roadLength: 9.5, elevation: 16, avgSchooling: 9.1, industry: 10, markets: 0, cooperatives: 1, pdrb: 13000, hamlets: 5, distanceToCapital: 7, sawahPct: 34, aps: 89, growth: 1.1, bpd: 0, bpr: 0 },
+  { id: 110, name: "Labuhan Haji Barat", lat: -8.6800, lng: 116.5670, population: 4950, male: 2450, female: 2500, area: 3.60, density: 1375, populationPercentage: 7.11, sexRatio: 98, literacy: 94.6, unemployment: 4.1, households: 1380, schoolCount: 5, healthFacility: 1, posyandu: 5, worshipPlace: 8, roadLength: 10.8, elevation: 15, avgSchooling: 9.4, industry: 12, markets: 0, cooperatives: 2, pdrb: 13600, hamlets: 6, distanceToCapital: 6.8, sawahPct: 32, aps: 92, growth: 1.3, bpd: 0, bpr: 0 },
+  { id: 111, name: "Banjarsari", lat: -8.6725, lng: 116.5612, population: 3820, male: 1890, female: 1930, area: 2.85, density: 1340, populationPercentage: 5.49, sexRatio: 98, literacy: 93.7, unemployment: 4.4, households: 1060, schoolCount: 4, healthFacility: 1, posyandu: 4, worshipPlace: 6, roadLength: 8.9, elevation: 28, avgSchooling: 9.0, industry: 9, markets: 0, cooperatives: 1, pdrb: 12700, hamlets: 5, distanceToCapital: 8.2, sawahPct: 40, aps: 89, growth: 1.0, bpd: 0, bpr: 0 },
+  { id: 112, name: "Tiram Utama", lat: -8.6280, lng: 116.6080, population: 2817, male: 1400, female: 1417, area: 6.09, density: 462, populationPercentage: 4.05, sexRatio: 99, literacy: 94.0, unemployment: 4.2, households: 790, schoolCount: 3, healthFacility: 1, posyandu: 3, worshipPlace: 4, roadLength: 7.5, elevation: 10, avgSchooling: 9.2, industry: 7, markets: 0, cooperatives: 1, pdrb: 13100, hamlets: 4, distanceToCapital: 8.8, sawahPct: 50, aps: 90, growth: 0.9, bpd: 0, bpr: 0 },
 ];
 
 export const desaLabuhanHaji: DesaRow[] = [...DEFAULT_DESA];
@@ -232,7 +232,7 @@ export function fmtK(n: number) {
   return String(n);
 }
 
-function populationColor(pop: number): string {
+export function populationColor(pop: number): string {
   if (pop > 70000) return "#1d4ed8";
   if (pop > 50000) return "#2563eb";
   if (pop > 35000) return "#3b82f6";
@@ -2590,7 +2590,7 @@ export function LeafletMap({
         maxZoom: 19,
       }).addTo(tileGroup);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
-        attribution: "",
+        attribution: "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
         maxZoom: 19,
       }).addTo(tileGroup);
     } else if (mapStyle === "voyager") {
@@ -2612,16 +2612,22 @@ export function LeafletMap({
     const map = mapRef.current;
     if (!map) return;
 
-    // Remove old markers
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current.clear();
-
     const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
     const visible = activeDataSrc.filter((k) => {
       if (filter === "padat") return k.density > 500;
       if (filter === "jarang") return k.density <= 500;
       return true;
     });
+
+    const visibleIds = new Set(visible.map(k => k.id));
+
+    // Remove markers that are no longer visible
+    for (const [id, marker] of markersRef.current.entries()) {
+      if (!visibleIds.has(id)) {
+        marker.remove();
+        markersRef.current.delete(id);
+      }
+    }
 
     const bounds = L.latLngBounds([]);
     let hasSelected = false;
@@ -2631,7 +2637,7 @@ export function LeafletMap({
       if (isSel) hasSelected = true;
       
       const pinColor = isSel ? '#f59e0b' : populationColor(k.population);
-      const pinHtml = `<div style="color: ${pinColor}; filter: drop-shadow(0px 2px 5px rgba(0,0,0,0.4)); transform: scale(${isSel ? '1.25' : '1.0'}); transition: transform 0.2s;">
+      const pinHtml = `<div style="color: ${pinColor}; filter: drop-shadow(0px 2px 5px rgba(0,0,0,0.4)); transform: scale(${isSel ? '1.25' : '1.0'}); transition: transform 0.2s;" aria-label="Marker for ${k.name}">
                          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="white" stroke-width="1.2">
                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
                            <circle cx="12" cy="10" r="3.5" fill="white"/>
@@ -2646,20 +2652,33 @@ export function LeafletMap({
         popupAnchor: [0, -32],
       });
 
-      const marker = L.marker([k.lat, k.lng], {
-        icon: customIcon,
-        zIndexOffset: isSel ? 1000 : 0,
-        draggable: true
-      }).addTo(map);
+      let marker = markersRef.current.get(k.id);
+      
+      if (!marker) {
+        marker = L.marker([k.lat, k.lng], {
+          icon: customIcon,
+          zIndexOffset: isSel ? 1000 : 0,
+          draggable: true,
+          alt: k.name
+        }).addTo(map);
 
-      marker.on("dragend", (e) => {
-        const latlng = e.target.getLatLng();
-        if (viewLevel === "kecamatan") {
-          updateKecamatanCoord(k.id, latlng.lat, latlng.lng);
-        } else {
-          updateDesaCoord(k.id, latlng.lat, latlng.lng);
-        }
-      });
+        marker.on("dragend", (e) => {
+          const latlng = e.target.getLatLng();
+          if (viewLevel === "kecamatan") {
+            updateKecamatanCoord(k.id, latlng.lat, latlng.lng);
+          } else {
+            updateDesaCoord(k.id, latlng.lat, latlng.lng);
+          }
+        });
+        
+        marker.on("click", () => onSelect(k));
+        markersRef.current.set(k.id, marker);
+      } else {
+        // Update existing marker
+        marker.setIcon(customIcon);
+        marker.setZIndexOffset(isSel ? 1000 : 0);
+        marker.setLatLng([k.lat, k.lng]);
+      }
 
       marker.bindPopup(
         `<div style="font-family:Inter,sans-serif;min-width:150px">
@@ -2681,9 +2700,6 @@ export function LeafletMap({
           opacity: 0.95,
         },
       );
-
-      marker.on("click", () => onSelect(k));
-      markersRef.current.set(k.id, marker);
 
       if (k.lat && k.lng) {
         bounds.extend([k.lat, k.lng]);
