@@ -18,5 +18,6 @@
     "types": ["vite/client"]
   },
   "include": ["app", "main.tsx", "vite-env.d.ts", "styles"],
+  "exclude": ["app/components/ui"],
   "references": []
 }

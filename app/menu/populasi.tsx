@@ -1,23 +1,20 @@
 import React, { useState } from "react";
 import { Search, Filter, Download, Users, TrendingUp, Activity } from "lucide-react";
-import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK } from "../App";
+import { useRegionalData } from "../data/RegionalDataContext";
+import type { KecamatanRow, DesaRow } from "../data/types";
+import { fmt, fmtK } from "../lib/format";
+import { downloadCSV, filterAndSortRows } from "../lib/table";
 
 export default function Populasi() {
+  const { kecamatan, desaLabuhanHaji } = useRegionalData();
   const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("population");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
-  const dataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
+  const dataSrc: (KecamatanRow | DesaRow)[] = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
 
-  const filtered = [...dataSrc]
-    .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => {
-      const va = (a as any)[sortKey];
-      const vb = (b as any)[sortKey];
-      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
-      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
-    });
+  const filtered = filterAndSortRows(dataSrc, search, sortKey, sortDir);
 
   const totalPop = dataSrc.reduce((s, k) => s + k.population, 0);
   const avgDensity = Math.round(dataSrc.reduce((s, k) => s + k.density, 0) / dataSrc.length);
@@ -44,18 +41,11 @@ export default function Populasi() {
         const kec = k as KecamatanRow;
         return [i + 1, kec.name, kec.population, kec.male, kec.female, kec.density, kec.households, kec.growth];
       } else {
-        const desa = k as DesaRow;
+        const desa = k as unknown as DesaRow;
         return [i + 1, desa.name, desa.population, desa.male, desa.female, desa.populationPercentage, desa.density, desa.sexRatio];
       }
     });
-    const csv = [header, ...rows].map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `data-populasi-${viewLevel}-2024.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(`data-populasi-${viewLevel}-2024.csv`, header, rows);
   }
 
   function exportPDF() {

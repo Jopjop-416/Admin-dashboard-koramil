@@ -1,22 +1,20 @@
 import React, { useState } from "react";
 import { Search, Filter, Download, Briefcase, Store, Factory } from "lucide-react";
-import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, LeafletMap } from "../App";
+import { useRegionalData } from "../data/RegionalDataContext";
+import type { KecamatanRow, DesaRow } from "../data/types";
+import { fmt } from "../lib/format";
+import { downloadCSV, filterAndSortRows } from "../lib/table";
+import { LeafletMap } from "../features/maps/LeafletMap";
 export default function Ekonomi() {
+  const { kecamatan, desaLabuhanHaji } = useRegionalData();
   const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("pdrb");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
-  const dataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
+  const dataSrc: (KecamatanRow | DesaRow)[] = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
 
-  const filtered = [...dataSrc]
-    .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => {
-      const va = (a as any)[sortKey];
-      const vb = (b as any)[sortKey];
-      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
-      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
-    });
+  const filtered = filterAndSortRows(dataSrc, search, sortKey, sortDir);
 
   const firstMetric = viewLevel === "kecamatan" 
     ? "Rp " + fmt(Math.round(kecamatan.reduce((s, k) => s + k.pdrb, 0) / kecamatan.length)) + " rb"
@@ -48,19 +46,12 @@ export default function Ekonomi() {
         const kec = k as KecamatanRow;
         return [i + 1, kec.name, kec.pdrb, kec.unemployment, kec.markets, kec.industry, kec.cooperatives, kec.growth];
       } else {
-        const desa = k as DesaRow;
+        const desa = k as unknown as DesaRow;
         return [i + 1, desa.name, desa.bankUmum, desa.bpr];
       }
     });
     
-    const csv = [header, ...rows].map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `data-ekonomi-${viewLevel}-2024.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(`data-ekonomi-${viewLevel}-2024.csv`, header, rows);
   }
 
   function exportPDF() {

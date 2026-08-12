@@ -1,22 +1,20 @@
 import React, { useState } from "react";
 import { Search, Filter, Download, Map, Home, Mountain } from "lucide-react";
-import { kecamatan, KecamatanRow, desaLabuhanHaji, DesaRow, fmt, fmtK, LeafletMap } from "../App";
+import { useRegionalData } from "../data/RegionalDataContext";
+import type { KecamatanRow, DesaRow } from "../data/types";
+import { fmt, fmtK } from "../lib/format";
+import { downloadCSV, filterAndSortRows } from "../lib/table";
+import { LeafletMap } from "../features/maps/LeafletMap";
 export default function Geographic() {
+  const { kecamatan, desaLabuhanHaji } = useRegionalData();
   const [viewLevel, setViewLevel] = useState<"kecamatan" | "desa">("desa");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<string>("area");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
-  const dataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
+  const dataSrc: (KecamatanRow | DesaRow)[] = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
 
-  const filtered = [...dataSrc]
-    .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => {
-      const va = (a as any)[sortKey];
-      const vb = (b as any)[sortKey];
-      if (typeof va === "string") return sortDir === "asc" ? va.localeCompare(String(vb)) : String(vb).localeCompare(va);
-      return sortDir === "asc" ? (Number(va) - Number(vb)) : (Number(vb) - Number(va));
-    });
+  const filtered = filterAndSortRows(dataSrc, search, sortKey, sortDir);
 
   const totalArea = dataSrc.reduce((s, k) => s + k.area, 0);
   const secondMetric = viewLevel === "kecamatan" 
@@ -44,18 +42,11 @@ export default function Geographic() {
         const kec = k as KecamatanRow;
         return [i + 1, kec.name, kec.area, kec.villages, kec.hamlets, kec.roadLength, kec.elevation, kec.sawahPct, kec.distanceToCapital];
       } else {
-        const desa = k as DesaRow;
+        const desa = k as unknown as DesaRow;
         return [i + 1, desa.name, desa.area, desa.areaPercentage];
       }
     });
-    const csv = [header, ...rows].map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `data-geografis-${viewLevel}-2024.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(`data-geografis-${viewLevel}-2024.csv`, header, rows);
   }
 
   function exportPDF() {
