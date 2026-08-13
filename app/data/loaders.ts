@@ -22,6 +22,10 @@ function readStoredCoords(storageKey: string): Record<string, { lat: number; lng
   }
 }
 
+function isLabuhanHajiCoord(lat: number, lng: number) {
+  return lat >= -8.73 && lat <= -8.60 && lng >= 116.53 && lng <= 116.62;
+}
+
 function mapKecamatanRow(row: any): KecamatanRow {
   const k = toCamel(row);
   return {
@@ -74,10 +78,18 @@ function mapDesaRow(row: any, idx: number): DesaRow {
   const known = desaCoordsMap[d.name];
   const genLat = -8.6605 + ((idx % 4) - 1.5) * 0.012;
   const genLng = 116.5806 + (Math.floor(idx / 4) - 1.5) * 0.015;
+  const sourceLat = Number(d.lat);
+  const sourceLng = Number(d.lng);
+  const hasValidSourceCoord =
+    Number.isFinite(sourceLat) &&
+    Number.isFinite(sourceLng) &&
+    isLabuhanHajiCoord(sourceLat, sourceLng);
+  const fallbackCoord = known ?? { lat: genLat, lng: genLng };
+
   return {
     ...d,
-    lat: Number(d.lat || (known ? known.lat : genLat)),
-    lng: Number(d.lng || (known ? known.lng : genLng)),
+    lat: hasValidSourceCoord ? sourceLat : fallbackCoord.lat,
+    lng: hasValidSourceCoord ? sourceLng : fallbackCoord.lng,
     population: Number(d.population || 0),
     male: Number(d.male || 0),
     female: Number(d.female || 0),
@@ -141,9 +153,12 @@ export async function loadRegionalData(): Promise<RegionalData> {
     ? desaResult.data.map(mapDesaRow)
     : DEFAULT_DESA;
 
-  const desaLabuhanHaji = desaRows.map((row) =>
-    desaCoords[row.id] ? { ...row, ...desaCoords[row.id] } : row,
-  );
+  const desaLabuhanHaji = desaRows.map((row) => {
+    const stored = desaCoords[row.id];
+    return stored && isLabuhanHajiCoord(Number(stored.lat), Number(stored.lng))
+      ? { ...row, ...stored }
+      : row;
+  });
 
   return {
     ...EMPTY_REGIONAL_DATA,

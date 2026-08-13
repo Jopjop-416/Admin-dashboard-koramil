@@ -2081,9 +2081,9 @@ function PopulationBubbleMap({
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<number, L.Marker>>(new globalThis.Map());
-  const hasFitRef = useRef(false);
   const lastSelectedRef = useRef<number | null>(null);
-  const lastViewLevelRef = useRef<"kecamatan" | "desa">(viewLevel);
+  const lastFitKeyRef = useRef("");
+  const fitRunRef = useRef(0);
   const [mapStyle, setMapStyle] = useState<"street" | "satellite" | "voyager">("street");
 
   useEffect(() => {
@@ -2112,6 +2112,7 @@ function PopulationBubbleMap({
     }
 
     return () => {
+      fitRunRef.current += 1;
       resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
@@ -2215,30 +2216,49 @@ function PopulationBubbleMap({
       ? activeDataSrc.find((k) => k.id === selectedId) ?? null
       : null;
 
-    const viewLevelChanged = lastViewLevelRef.current !== viewLevel;
-    lastViewLevelRef.current = viewLevel;
-
-    // Always reset and re-fit when viewLevel switches
-    if (viewLevelChanged) {
-      hasFitRef.current = false;
-    }
-
     if (selected && selected.lat && selected.lng) {
       map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 13), {
         animate: true,
         duration: 0.75,
       });
-    } else if (bounds.isValid() && (!hasFitRef.current || lastSelectedRef.current !== null)) {
-      if (viewLevel === "desa") {
-        map.flyToBounds(bounds.pad(0.25), { animate: true, duration: 0.9, maxZoom: 14 });
-      } else {
-        map.flyToBounds(bounds.pad(0.18), { animate: true, duration: 0.9 });
+    } else if (bounds.isValid()) {
+      const fitKey = `${viewLevel}:${visible.map((k) => `${k.id}:${k.lat}:${k.lng}`).join("|")}`;
+      const shouldRefit = lastFitKeyRef.current !== fitKey || lastSelectedRef.current !== null;
+
+      if (shouldRefit) {
+        const fitRun = ++fitRunRef.current;
+        requestAnimationFrame(() => {
+          // React can briefly mount, unmount, then mount this map again in development.
+          // Never run a delayed fit against the Leaflet instance that was just removed.
+          if (mapRef.current !== map || fitRunRef.current !== fitRun) return;
+
+          map.invalidateSize();
+          if (viewLevel === "desa") {
+            map.flyToBounds(bounds.pad(0.25), { animate: true, duration: 0.9, maxZoom: 14 });
+            map.once("moveend", () => {
+              if (map.getZoom() < 12) {
+                map.flyTo(bounds.getCenter(), 12, { animate: true, duration: 0.45 });
+              }
+            });
+          } else {
+            map.flyToBounds(bounds.pad(0.18), { animate: true, duration: 0.9 });
+          }
+          lastFitKeyRef.current = fitKey;
+        });
       }
-      hasFitRef.current = true;
     }
 
     lastSelectedRef.current = selectedId;
-  }, [selectedId, onSelect, viewLevel, mapStyle]);
+  }, [
+    selectedId,
+    onSelect,
+    viewLevel,
+    mapStyle,
+    kecamatan,
+    desaLabuhanHaji,
+    updateKecamatanCoord,
+    updateDesaCoord,
+  ]);
 
   const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
   const selectedLabel = selectedId

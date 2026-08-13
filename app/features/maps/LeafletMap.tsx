@@ -25,6 +25,7 @@ export function LeafletMap({
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<number, L.Marker>>(new globalThis.Map());
+  const lastViewLevelRef = useRef<"kecamatan" | "desa">(viewLevel);
   const [mapStyle, setMapStyle] = useState<"street" | "satellite" | "voyager">("street");
 
   // Init map once
@@ -93,6 +94,12 @@ export function LeafletMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+
+    if (lastViewLevelRef.current !== viewLevel) {
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current.clear();
+      lastViewLevelRef.current = viewLevel;
+    }
 
     const activeDataSrc = viewLevel === "kecamatan" ? kecamatan : desaLabuhanHaji;
     const visible = activeDataSrc.filter((k) => {
@@ -197,7 +204,14 @@ export function LeafletMap({
     });
 
     if (!hasSelected && bounds.isValid()) {
-      map.flyToBounds(bounds.pad(0.18), { animate: true, duration: 0.75 });
+      map.flyToBounds(bounds.pad(0.18), { animate: true, duration: 0.75, maxZoom: viewLevel === "desa" ? 14 : undefined });
+      if (viewLevel === "desa") {
+        map.once("moveend", () => {
+          if (map.getZoom() < 12) {
+            map.flyTo(bounds.getCenter(), 12, { animate: true, duration: 0.45 });
+          }
+        });
+      }
     }
   }, [filter, selectedId, onSelect, viewLevel, mapStyle, kecamatan, desaLabuhanHaji, updateKecamatanCoord, updateDesaCoord]);
 
